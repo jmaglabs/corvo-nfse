@@ -4,6 +4,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AgentsPage from "@/app/(dashboard)/app/agents/page";
 import messages from "@/messages/en.json";
+import { CLOUD_DEFAULT_CONFIG } from "@/lib/deployment-config";
+import { DeploymentConfigProvider } from "@/lib/deployment-config-context";
 
 const mocks = vi.hoisted(() => ({ connections: vi.fn(), revoke: vi.fn(), success: vi.fn(), error: vi.fn(), admin: false }));
 vi.mock("@/lib/api", async (original) => ({
@@ -18,7 +20,8 @@ const row = (over: Record<string, unknown> = {}) => ({
   last_used_at: null, environment: "test", tool_calls: 12, invoices_issued: 3, revoked: false, mine: true, owner_email: "me@acme.test", ...over,
 });
 const page = (items: unknown[]) => ({ items, hasMore: false, nextCursor: null });
-const renderPage = () => render(<NextIntlClientProvider locale="en" messages={messages}><AgentsPage /></NextIntlClientProvider>);
+const config = { ...CLOUD_DEFAULT_CONFIG, publicApiUrl: "https://api.minhaempresa.com.br" };
+const renderPage = () => render(<NextIntlClientProvider locale="en" messages={messages}><DeploymentConfigProvider config={config}><AgentsPage /></DeploymentConfigProvider></NextIntlClientProvider>);
 
 beforeEach(() => { vi.clearAllMocks(); mocks.admin = false; });
 afterEach(cleanup);
@@ -28,9 +31,9 @@ describe("AI agents page", () => {
     mocks.connections.mockResolvedValue(page([]));
     renderPage();
     await screen.findByText("No agent connected");
-    expect(screen.getAllByText("https://api.corvo.tech/mcp").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("https://api.minhaempresa.com.br/mcp").length).toBeGreaterThan(0);
     expect(screen.getByRole("tab", { name: "Claude Code", selected: true })).toBeTruthy();
-    expect(screen.getByText("claude mcp add --transport http corvo https://api.corvo.tech/mcp")).toBeTruthy();
+    expect(screen.getByText("claude mcp add --transport http corvo https://api.minhaempresa.com.br/mcp")).toBeTruthy();
     expect(screen.getByText(/you choose the environment/)).toBeTruthy();
   });
 

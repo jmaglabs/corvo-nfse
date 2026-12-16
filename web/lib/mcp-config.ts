@@ -1,2 +1,2 @@
-/** Public MCP endpoint agents connect to; override per environment with NEXT_PUBLIC_MCP_URL. */
-export const MCP_SERVER_URL = process.env.NEXT_PUBLIC_MCP_URL ?? "https://api.corvo.tech/mcp";
+/** MCP endpoint agents connect to: this installation's API, unless NEXT_PUBLIC_MCP_URL overrides it. */
+export const mcpServerUrl = (apiOrigin: string) => process.env.NEXT_PUBLIC_MCP_URL || `${apiOrigin}/mcp`;

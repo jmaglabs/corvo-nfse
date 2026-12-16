@@ -10,6 +10,8 @@ export interface PublicConfig {
   billingEnabled: boolean;
   signupMode: 'open' | 'approval' | 'allowlist' | 'closed';
   turnstileSiteKey: string | null;
+  /** Origin of `PUBLIC_API_URL`: the address shown to users in the dashboard and the manual. */
+  publicApiUrl: string | null;
 }
 
 /** What the web needs to know at runtime. Public and secret-free: add a field only if it is both. */
@@ -26,6 +28,7 @@ export class PublicConfigController {
   get(): PublicConfig {
     const deploymentMode =
       this.config.get<DeploymentMode>('DEPLOYMENT_MODE') ?? 'cloud';
+    const publicApiUrl = this.config.get<string>('PUBLIC_API_URL');
     return {
       deploymentMode,
       billingEnabled: deploymentMode === 'cloud',
@@ -33,6 +36,7 @@ export class PublicConfigController {
         this.config.get<PublicConfig['signupMode']>('AUTH_SIGNUP_MODE') ??
         (deploymentMode === 'cloud' ? 'open' : 'approval'),
       turnstileSiteKey: this.config.get<string>('TURNSTILE_SITE_KEY') ?? null,
+      publicApiUrl: publicApiUrl ? new URL(publicApiUrl).origin : null,
     };
   }
 }
