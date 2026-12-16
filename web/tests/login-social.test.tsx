@@ -79,3 +79,21 @@ describe("login: social buttons", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });
+
+describe("login: account approval", () => {
+  it("says the request is waiting after a social sign-up, instead of an error", async () => {
+    mocks.query = "error=account_pending";
+    mocks.providers.mockResolvedValue({ google: true, github: false });
+    renderLogin();
+    expect(screen.getByRole("heading", { name: messages.Login.pending.title })).toBeTruthy();
+    expect(screen.getByText(messages.Login.pending.text)).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("explains a refused request", async () => {
+    mocks.query = "error=account_rejected";
+    mocks.providers.mockResolvedValue({ google: true, github: false });
+    renderLogin();
+    expect(screen.getByRole("alert").textContent).toContain(messages.Login.errors.account_rejected);
+  });
+});

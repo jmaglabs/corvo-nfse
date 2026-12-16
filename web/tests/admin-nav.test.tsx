@@ -17,15 +17,16 @@ function setup(pathname: string) {
 afterEach(cleanup);
 
 describe("AdminNav", () => {
-  it("shows the five sections as links", () => {
+  it("shows the six sections as links", () => {
     setup("/app/admin");
     const links = screen.getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/app/admin", "/app/admin/users", "/app/admin/attention", "/app/admin/saude", "/app/admin/audit"]);
-    expect(links.map((a) => a.textContent)).toEqual([en.Admin.nav.overview, en.Admin.nav.users, en.Admin.nav.attention, en.Admin.nav.health, en.Admin.nav.audit]);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/app/admin", "/app/admin/signups", "/app/admin/users", "/app/admin/attention", "/app/admin/saude", "/app/admin/audit"]);
+    expect(links.map((a) => a.textContent)).toEqual([en.Admin.nav.overview, en.Admin.nav.signups, en.Admin.nav.users, en.Admin.nav.attention, en.Admin.nav.health, en.Admin.nav.audit]);
   });
 
   it.each([
     ["/app/admin", en.Admin.nav.overview],
+    ["/app/admin/signups", en.Admin.nav.signups],
     ["/app/admin/users", en.Admin.nav.users],
     ["/app/admin/users/u-1", en.Admin.nav.users],
     ["/app/admin/attention", en.Admin.nav.attention],

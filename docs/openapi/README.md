@@ -56,7 +56,7 @@ cd api
 yarn openapi:generate
 ```
 
-The command builds the API, boots only the public controllers with empty stubs (no database, no Redis) and writes `docs/openapi/openapi.{json,yaml}`, `web/public/openapi.json` and the route table below. CI runs it and fails when the committed files differ ("run `yarn openapi:generate`").
+The command builds the API, boots only the public controllers with empty stubs (no database, no Redis) and writes `docs/openapi/openapi.{json,yaml}` and the route table below. CI runs it and fails when the committed files differ ("run `yarn openapi:generate`").
 
 Where each part lives:
 

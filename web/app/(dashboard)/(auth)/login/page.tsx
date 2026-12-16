@@ -2,28 +2,23 @@
 
 import { useState, useEffect, useRef, Suspense } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
 import { auth, ApiError, type MagicLinkChallenge, type OAuthProvider, type OAuthProviders } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { useCookieConsent } from "@/lib/consent";
-import { markPendingCompleteRegistration } from "@/lib/complete-registration";
 import { safeNextPath } from "@/lib/safe-next";
 import { cn } from "@/lib/utils";
-import { trackMeta } from "@/components/MetaPixel";
 import { CorvoWordmark } from "@/components/ui/corvo-logo";
 import { useApiErrorText } from "@/lib/use-api-error";
+import { useDeploymentConfig } from "@/lib/deployment-config-context";
 
 const posthogConfigured = Boolean(
   process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST,
 );
 
 type Mode = "signup" | "login";
-type Step = "email" | "code";
-
-const PERK_KEYS = ["nfse", "multiCompany", "automation", "simpleApi"] as const;
+type Step = "email" | "code" | "pending";
 
 const socialBtn =
   "group relative flex items-center justify-center gap-2.5 w-full rounded-[10px] border border-white/[0.09] bg-white/[0.03] px-4 py-3 text-[14px] font-medium text-text transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:border-white/20 hover:bg-white/[0.06] active:scale-[0.99] cursor-pointer";
@@ -44,17 +39,18 @@ function ErrorBox({ message }: { message: string }) {
   );
 }
 
-const OAUTH_ERRORS = new Set(["oauth_failed", "oauth_denied", "oauth_unavailable", "oauth_email_unverified", "signup_disabled"]);
+const OAUTH_ERRORS = new Set(["oauth_failed", "oauth_denied", "oauth_unavailable", "oauth_email_unverified", "signup_disabled", "account_rejected"]);
 
 function LoginPageContent() {
-  const locale = useLocale();
   const t = useTranslations("Login");
   const apiError = useApiErrorText();
   const tCommon = useTranslations("Common");
   const searchParams = useSearchParams();
-  const initialMode = searchParams.get("mode") === "login" ? "login" : "signup";
+  const initialMode = searchParams.get("mode") === "signup" ? "signup" : "login";
   const [mode, setMode] = useState<Mode>(initialMode);
-  const [step, setStep] = useState<Step>("email");
+  // The social sign-in comes back with ?error=account_pending after recording the request.
+  const [step, setStep] = useState<Step>(searchParams.get("error") === "account_pending" ? "pending" : "email");
+  const { signupMode } = useDeploymentConfig();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState(() => {
@@ -69,7 +65,6 @@ function LoginPageContent() {
   const afterLogin = safeNextPath(searchParams.get("next")) ?? "/app";
 
   const { verifyCode, refreshSession, isAuthenticated } = useAuth();
-  const consent = useCookieConsent();
   const [challenge, setChallenge] = useState<MagicLinkChallenge | null>(null);
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
@@ -99,6 +94,10 @@ function LoginPageContent() {
       setCode(""); setError(t("errors.invalidCredentials"));
     } else if (cause instanceof ApiError && cause.status === 403 && cause.code === "SIGNUP_DISABLED") {
       setCode(""); setError(t("errors.signup_disabled"));
+    } else if (cause instanceof ApiError && cause.status === 403 && cause.code === "ACCOUNT_PENDING_APPROVAL") {
+      setError(""); setCode(""); setChallenge(null); setStep("pending");
+    } else if (cause instanceof ApiError && cause.status === 403 && cause.code === "ACCOUNT_REJECTED") {
+      setCode(""); setError(t("errors.account_rejected"));
     } else if (cause instanceof ApiError && cause.status === 409) {
       setError(t("errors.workspaceConflict"));
     } else if (cause instanceof ApiError && [0, 502, 503].includes(cause.status)) {
@@ -110,11 +109,9 @@ function LoginPageContent() {
   const handleSendCode = async () => {
     if (!email.trim() || busy.current || Date.now() < cooldownUntil) return;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setError(t("errors.invalidEmail")); return; }
-    const isFirstSend = mode === "signup" && !challenge;
     busy.current = true; setError(""); setLoading(true);
     try {
       const issued = await auth.magicLinkRequest(email.trim());
-      if (isFirstSend) trackMeta("Lead", {}, crypto.randomUUID());
       setChallenge(issued); setCooldownUntil(Date.parse(issued.resendAvailableAt));
       setNow(Date.now()); setCode(""); setCookieIssued(false); setStep("code");
     } catch (cause) { showError(cause); }
@@ -125,9 +122,8 @@ function LoginPageContent() {
     if (Date.now() >= Date.parse(challenge.expiresAt)) { setError(t("errors.expiredCode")); return; }
     busy.current = true; setError(""); setLoading(true);
     try {
-      await verifyCode(email.trim(), challenge.challengeId, candidate, (isNewUser) => {
+      await verifyCode(email.trim(), challenge.challengeId, candidate, () => {
         setCookieIssued(true);
-        if (isNewUser && consent === "accepted") markPendingCompleteRegistration(crypto.randomUUID());
       });
       if (posthogConfigured) posthog.capture("authentication_completed", { method: "magic_link", mode });
       router.replace(afterLogin);
@@ -145,21 +141,25 @@ function LoginPageContent() {
   };
 
   const title =
-    step === "code"
+    step === "pending"
+      ? t("pending.title")
+      : step === "code"
       ? t("magicLink.enterCode")
       : mode === "signup"
         ? t("signupTitle")
         : t("loginTitle");
 
   const subtitle =
-    step === "code"
+    step === "pending"
+      ? t("pending.text")
+      : step === "code"
       ? t("magicLink.codeSent", { email })
       : mode === "signup"
-        ? t("signupSubtitle")
+        ? t(signupMode === "approval" ? "signupApprovalSubtitle" : "signupSubtitle")
         : t("loginSubtitle");
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-bg font-sans text-text lg:grid-cols-[1fr_480px]">
+    <div className="grid min-h-screen grid-cols-1 bg-bg font-sans text-text">
       {/* Left column -- form */}
       <div className="relative flex flex-col items-center justify-center overflow-hidden p-6 sm:p-12">
         {/* atmosphere */}
@@ -176,9 +176,9 @@ function LoginPageContent() {
         />
 
         <div className="relative flex w-full max-w-[400px] flex-col items-center">
-          <Link href="/" aria-label={tCommon("brand")} className="mb-9 transition-opacity hover:opacity-80">
+          <div aria-label={tCommon("brand")} className="mb-9">
             <CorvoWordmark size={17} variant="green" />
-          </Link>
+          </div>
 
           <div className="w-full rounded-2xl border border-white/[0.07] bg-[#0c0c0c] p-6 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] sm:p-8">
             {/* Mode switch */}
@@ -297,6 +297,12 @@ function LoginPageContent() {
                   </>
                 )}
 
+                {step === "pending" && (
+                  <button type="button" className="btn btn-secondary w-full" onClick={() => changeMode("login")}>
+                    ← {t("magicLink.back")}
+                  </button>
+                )}
+
                 {step === "code" && (
                   <>
                     {/* 6-digit code: one real input, six visual cells */}
@@ -383,91 +389,6 @@ function LoginPageContent() {
               </motion.div>
             </AnimatePresence>
           </div>
-
-          {/* Terms (signup only) */}
-          {step === "email" && mode === "signup" && (
-            <p className="mt-6 max-w-[320px] text-center text-[11.5px] leading-relaxed text-text-5">
-              {t.rich("termsNote", {
-                terms: (chunks) => <Link href={`/${locale}/terms`} className="underline hover:text-text-2">{chunks}</Link>,
-                privacy: (chunks) => <Link href={`/${locale}/privacy`} className="underline hover:text-text-2">{chunks}</Link>,
-              })}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Right column -- value panel */}
-      <div className="relative hidden flex-col justify-center gap-8 overflow-hidden border-l border-border bg-surface-alt p-12 lg:flex">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-50"
-          style={{
-            backgroundImage: "radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px)",
-            backgroundSize: "20px 20px",
-            maskImage: "linear-gradient(to bottom, black, transparent 60%)",
-            WebkitMaskImage: "linear-gradient(to bottom, black, transparent 60%)",
-          }}
-        />
-
-        <div className="relative flex flex-col gap-8">
-          <div className="flex flex-col gap-4">
-            <span className="w-fit rounded-full border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-[10.5px] tracking-[0.12em] text-accent">
-              {t("freeCreditsTag")}
-            </span>
-            <h2 className="text-[30px] font-semibold leading-[1.15] tracking-[-0.035em]">
-              {t("headline")}
-            </h2>
-          </div>
-
-          <div className="flex flex-col gap-5">
-            {PERK_KEYS.map((key, i) => (
-              <motion.div
-                key={key}
-                initial={{ opacity: 0, x: 10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.1 + i * 0.07, duration: 0.4, ease: "easeOut" }}
-                className="flex gap-3.5"
-              >
-                <span className="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full border border-accent/30 bg-accent/10">
-                  <svg viewBox="0 0 16 16" className="h-3 w-3 text-accent" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M3 8.5l3.2 3L13 4.5" />
-                  </svg>
-                </span>
-                <div>
-                  <p className="mb-0.5 text-[14px] font-medium text-text">
-                    {t(`perks.${key}.title`)}
-                  </p>
-                  <p className="text-[13px] leading-relaxed text-text-3">
-                    {t(`perks.${key}.desc`)}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Code snippet */}
-          <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#0d0d0d]">
-            <div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-2.5">
-              <span className="h-2 w-2 rounded-full bg-accent" />
-              <span className="font-mono text-[10px] tracking-[0.12em] text-text-4">
-                {t("afterSignup")}
-              </span>
-            </div>
-            <div className="px-4 py-3.5 font-mono text-[12px] leading-[1.85]">
-              <div>
-                <span className="text-text-2">CORVO_API_KEY=</span>
-                <span className="text-[#8fd6a0]">&lt;sua-chave-de-integração&gt;</span>
-              </div>
-              <div className="mt-1.5 text-text-3">
-                <span className="text-text">curl</span> -X POST api.corvo.tech/v1/invoices \
-              </div>
-              <div className="pl-4 text-text-3">
-                -H <span className="text-[#8fd6a0]">&quot;x-api-key: $CORVO_API_KEY&quot;</span>
-              </div>
-            </div>
-          </div>
-
-          <p className="text-[13px] leading-relaxed text-text-4">{t("footerNote")}</p>
         </div>
       </div>
     </div>

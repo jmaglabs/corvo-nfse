@@ -12,8 +12,7 @@ import {
 } from './public-operations';
 
 /**
- * Writes the public contract: docs/openapi/openapi.{json,yaml}, a copy for the
- * website (web/public/openapi.json) and the route table of docs/openapi/README.md.
+ * Writes the public contract: docs/openapi/openapi.{json,yaml} and the route table of docs/openapi/README.md.
  * Run it through `yarn openapi:generate`: it needs the compiled Swagger plugin.
  */
 
@@ -102,8 +101,6 @@ async function main() {
   const outputs: Record<string, string> = {
     'docs/openapi/openapi.json': json,
     'docs/openapi/openapi.yaml': dump(sorted, { lineWidth: 100, noRefs: true }),
-    // Served by the website at https://corvo.tech/openapi.json
-    'web/public/openapi.json': json,
   };
   const readme = join(root, 'docs', 'openapi', 'README.md');
   if (existsSync(readme))

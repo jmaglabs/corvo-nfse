@@ -75,12 +75,12 @@ describe('DEPLOYMENT_MODE', () => {
     expect(config.PAYMENT_ALLOWED_PROVIDERS).toBe('stripe');
   });
 
-  it('reports the signup mode: open in cloud, closed in self_hosted, overridable', () => {
+  it('reports the signup mode: open in cloud, approval in self_hosted, overridable', () => {
     expect(parseEnvConfig({ NODE_ENV: 'test' }).AUTH_SIGNUP_MODE).toBe('open');
     expect(
       parseEnvConfig({ NODE_ENV: 'test', DEPLOYMENT_MODE: 'self_hosted' })
         .AUTH_SIGNUP_MODE,
-    ).toBe('closed');
+    ).toBe('approval');
     expect(
       parseEnvConfig({
         NODE_ENV: 'test',

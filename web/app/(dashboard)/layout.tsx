@@ -1,7 +1,6 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { Providers } from "../providers";
-import { CookieConsentWrapper } from "@/components/CookieConsentWrapper";
 import { ToastProvider } from "@/components/ui/toast";
 import { DeploymentConfigProvider } from "@/lib/deployment-config-context";
 import { fetchDeploymentConfig } from "@/lib/deployment-config";
@@ -15,8 +14,9 @@ export const viewport = rootViewport;
 
 /**
  * Root layout for the dashboard, login and agent consent screens. These pages
- * have no locale in the URL, so the language comes from the NEXT_LOCALE cookie.
- * Marketing pages and docs live under app/[locale] with their own static root layout.
+ * have no locale in the URL, so the language comes from the NEXT_LOCALE cookie or,
+ * on a first visit, from the browser (Portuguese unless it asks for English first).
+ * The API manual lives under app/[locale] with its own root layout.
  */
 export default async function DashboardRootLayout({
   children,
@@ -24,7 +24,9 @@ export default async function DashboardRootLayout({
   children: React.ReactNode;
 }) {
   const cookieStore = await cookies();
-  const locale = cookieStore.get("NEXT_LOCALE")?.value === "pt" ? "pt" : "en";
+  const saved = cookieStore.get("NEXT_LOCALE")?.value;
+  const preferred = saved ?? (await headers()).get("accept-language") ?? "";
+  const locale = preferred.toLowerCase().startsWith("en") ? "en" : "pt";
   const config = await fetchDeploymentConfig();
   // Read on every request so the owner can change the contacts without a rebuild.
   const support = readSupportContacts();
@@ -34,8 +36,7 @@ export default async function DashboardRootLayout({
     <html lang={locale} className="h-full antialiased">
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider messages={messages} locale={locale}>
-          <CookieConsentWrapper />
-          <Providers>
+            <Providers>
             <DeploymentConfigProvider config={config}>
               <SupportContactsProvider contacts={support}>
                 <ToastProvider>{children}</ToastProvider>

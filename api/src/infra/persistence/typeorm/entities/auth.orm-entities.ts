@@ -34,6 +34,10 @@ export class AuthUserOrmEntity {
   @Column({ name: 'weekly_summary_enabled', type: 'boolean', default: true })
   weeklySummaryEnabled!: boolean;
 
+  /** `pending` or `rejected` for an account a platform admin has not approved; NULL means approved. */
+  @Column({ name: 'signup_approval', type: 'text', nullable: true })
+  signupApproval!: 'pending' | 'rejected' | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 

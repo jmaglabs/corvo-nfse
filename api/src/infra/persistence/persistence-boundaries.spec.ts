@@ -40,6 +40,9 @@ const platformAdminExemptions: Record<string, string[]> = {
   'platform-admin/application/platform-contingency.service.ts': [
     '../infra/platform-admin-audit.repository',
   ],
+  'platform-admin/application/platform-signups.service.ts': [
+    '../infra/platform-admin-audit.repository',
+  ],
 };
 
 describe('business persistence boundaries', () => {

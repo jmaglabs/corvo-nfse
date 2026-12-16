@@ -16,6 +16,7 @@ function build() {
   };
   const signupPolicy = {
     assertMayRegister: jest.fn().mockResolvedValue(undefined),
+    assertApproved: jest.fn(),
   };
   return {
     service: new AuthIdentityService(
@@ -87,5 +88,41 @@ describe('AuthIdentityService signup policy', () => {
     });
     await service.findOrCreateUserByMagicLink('maria@example.com');
     expect(signupPolicy.assertMayRegister).not.toHaveBeenCalled();
+  });
+});
+
+describe('AuthIdentityService account approval', () => {
+  const waiting = new ForbiddenException({ code: 'ACCOUNT_PENDING_APPROVAL' });
+
+  it('records the request as pending and then refuses the sign-in', async () => {
+    const { service, authUserService, signupPolicy } = build();
+    signupPolicy.assertMayRegister.mockResolvedValue('pending');
+    signupPolicy.assertApproved.mockImplementation(() => {
+      throw waiting;
+    });
+    await expect(
+      service.findOrCreateUserByMagicLink('new@example.com'),
+    ).rejects.toBe(waiting);
+    expect(authUserService.createUser).toHaveBeenCalledWith({
+      email: 'new@example.com',
+      name: '',
+      signupApproval: 'pending',
+    });
+  });
+
+  it('refuses an existing account that is still waiting', async () => {
+    const { service, authUserService, signupPolicy } = build();
+    authUserService.findByEmail.mockResolvedValue({
+      id: 'u1',
+      email: 'new@example.com',
+      name: '',
+    });
+    signupPolicy.assertApproved.mockImplementation(() => {
+      throw waiting;
+    });
+    await expect(
+      service.findOrCreateUserByMagicLink('new@example.com'),
+    ).rejects.toBe(waiting);
+    expect(authUserService.createUser).not.toHaveBeenCalled();
   });
 });

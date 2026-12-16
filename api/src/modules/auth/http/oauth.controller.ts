@@ -41,13 +41,19 @@ type Provider = (typeof PROVIDERS)[number];
 /** Where the browser lands when sign-in fails; the login screen shows the message. */
 const failureUrl = (code: string) => `/login?error=${code}`;
 
-function isSignupDisabled(error: unknown): boolean {
-  if (!(error instanceof ForbiddenException)) return false;
+/** API codes that refuse a sign-in, and the message the login screen shows for each. */
+const REFUSALS = new Map([
+  ['SIGNUP_DISABLED', 'signup_disabled'],
+  ['ACCOUNT_PENDING_APPROVAL', 'account_pending'],
+  ['ACCOUNT_REJECTED', 'account_rejected'],
+]);
+
+function refusalOf(error: unknown): string | undefined {
+  if (!(error instanceof ForbiddenException)) return undefined;
   const body = error.getResponse();
-  return (
-    typeof body === 'object' &&
-    (body as { code?: string }).code === 'SIGNUP_DISABLED'
-  );
+  return typeof body === 'object'
+    ? REFUSALS.get((body as { code?: string }).code ?? '')
+    : undefined;
 }
 
 /**
@@ -177,8 +183,9 @@ export class OAuthController {
       this.cookies.set(res, 'session', session.sessionToken, session.expiresAt);
       res.redirect(302, resume.next);
     } catch (error) {
-      if (isSignupDisabled(error)) {
-        res.redirect(302, failureUrl('signup_disabled'));
+      const refusal = refusalOf(error);
+      if (refusal) {
+        res.redirect(302, failureUrl(refusal));
         return;
       }
       this.logger.error(

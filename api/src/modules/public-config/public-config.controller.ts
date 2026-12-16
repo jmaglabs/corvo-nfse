@@ -8,7 +8,7 @@ import type { DeploymentMode } from '@/shared/deployment-mode';
 export interface PublicConfig {
   deploymentMode: DeploymentMode;
   billingEnabled: boolean;
-  signupMode: 'open' | 'allowlist' | 'closed';
+  signupMode: 'open' | 'approval' | 'allowlist' | 'closed';
   turnstileSiteKey: string | null;
 }
 
@@ -31,7 +31,7 @@ export class PublicConfigController {
       billingEnabled: deploymentMode === 'cloud',
       signupMode:
         this.config.get<PublicConfig['signupMode']>('AUTH_SIGNUP_MODE') ??
-        (deploymentMode === 'cloud' ? 'open' : 'closed'),
+        (deploymentMode === 'cloud' ? 'open' : 'approval'),
       turnstileSiteKey: this.config.get<string>('TURNSTILE_SITE_KEY') ?? null,
     };
   }

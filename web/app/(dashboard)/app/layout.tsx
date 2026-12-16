@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth";
 import { shouldResumeInvite } from "@/lib/invite-token";
-import { useCompleteRegistration } from "@/lib/use-complete-registration";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { NoAccess } from "@/components/dashboard/no-access";
 import { ProfileNamePrompt } from "@/components/profile/name-prompt";
@@ -19,7 +18,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const router = useRouter();
   const t = useTranslations();
   const { isAuthenticated, isLoading, status, refreshSession, tenantId, can, fiscalEnvironment } = useAuth();
-  useCompleteRegistration();
 
   // The drawer is tied to the path it was opened on, so navigating closes it
   // without needing an effect.

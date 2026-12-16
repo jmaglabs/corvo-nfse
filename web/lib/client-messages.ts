@@ -1,7 +1,6 @@
 /**
  * Namespaces that client components under app/[locale] read with useTranslations.
- * Only these are sent to the browser: the full catalog (dashboard, legal text,
- * API errors, ...) is over 180 KB and would be inlined into every page's HTML.
+ * Only these are sent to the browser: the full catalog (dashboard, API errors, ...) is over 180 KB and would be inlined into every page's HTML.
  * Server components read the catalog directly and do not need this list.
  *
  * When a client component under app/[locale] starts using a new namespace, add
@@ -9,18 +8,6 @@
  */
 export const CLIENT_NAMESPACES = [
   "Common",
-  "Nav",
-  "Language",
-  "Hero",
-  "Dashboard",
-  "Flow",
-  "FreeTrial",
-  "Pricing",
-  "Credits",
-  "LandingAgents",
-  "LandingSdks",
-  "CookieConsent",
-  "Support",
 ] as const;
 
 export function pickClientMessages<T extends Record<string, unknown>>(messages: T): Partial<T> {

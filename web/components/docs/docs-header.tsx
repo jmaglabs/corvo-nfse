@@ -15,7 +15,7 @@ export function DocsHeader({
   return (
     <header className="mb-8 flex items-center justify-between border-b border-border pb-4">
       <div className="flex items-center gap-4">
-        <Link href={`/${locale}`}>
+        <Link href="/app">
           <CorvoWordmark size={16} variant="green" />
         </Link>
         <nav aria-label="Breadcrumb" className="font-mono text-xs text-text-4">

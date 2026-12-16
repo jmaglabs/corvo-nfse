@@ -537,8 +537,13 @@ export const envSchema = z
     DEPLOYMENT_MODE: z.enum(['cloud', 'self_hosted']).default('cloud'),
     /** Comma-separated, lowercase e-mails that are platform admins (verified e-mail required). Empty = nobody. */
     PLATFORM_ADMIN_EMAILS: z.string().optional(),
-    /** Who may create an account. Defaults to `open` in cloud and `closed` in self_hosted. */
-    AUTH_SIGNUP_MODE: z.enum(['open', 'allowlist', 'closed']).optional(),
+    /**
+     * Who may create an account. Defaults to `open` in cloud and `approval` in self_hosted, where
+     * each new account waits for a platform admin.
+     */
+    AUTH_SIGNUP_MODE: z
+      .enum(['open', 'approval', 'allowlist', 'closed'])
+      .optional(),
     /** With AUTH_SIGNUP_MODE=allowlist: comma-separated e-mails or @domains that may create an account. */
     AUTH_SIGNUP_ALLOWLIST: z.string().optional(),
     /** Public by nature: served by GET /v1/config so the web needs no rebuild. */
@@ -859,7 +864,7 @@ export const envSchema = z
     AUTH_SIGNUP_MODE:
       env.AUTH_SIGNUP_MODE ??
       (env.DEPLOYMENT_MODE === 'self_hosted'
-        ? ('closed' as const)
+        ? ('approval' as const)
         : ('open' as const)),
   }));
 

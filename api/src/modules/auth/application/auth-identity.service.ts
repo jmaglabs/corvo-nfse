@@ -24,6 +24,27 @@ export class AuthIdentityService {
     providerUserId: string;
     avatarUrl: string | null;
   }): Promise<{ user: AuthUser; isNew: boolean }> {
+    const result = await this.resolveOAuthUser(input);
+    // An account still waiting for approval gets no session.
+    this.signupPolicy.assertApproved(result.user);
+    return result;
+  }
+
+  async findOrCreateUserByMagicLink(
+    email: string,
+  ): Promise<{ user: AuthUser; isNew: boolean }> {
+    const result = await this.resolveEmailUser(email);
+    this.signupPolicy.assertApproved(result.user);
+    return result;
+  }
+
+  private async resolveOAuthUser(input: {
+    email: string;
+    name: string | null;
+    provider: AuthIdentityProvider;
+    providerUserId: string;
+    avatarUrl: string | null;
+  }): Promise<{ user: AuthUser; isNew: boolean }> {
     // 1. Check if OAuth identity exists
     const existing = await this.identities.findByProviderAndProviderUserId(
       input.provider,
@@ -71,11 +92,12 @@ export class AuthIdentityService {
     }
 
     // 3. Create new user, if this instance lets new people in
-    await this.signupPolicy.assertMayRegister(input.email);
+    const approval = await this.signupPolicy.assertMayRegister(input.email);
     const newUser = await this.authUserService.createUser({
       email: input.email,
       // Without a name from the provider, the person is asked in onboarding.
       name: input.name ?? '',
+      ...(approval && { signupApproval: approval }),
     });
 
     // Create OAuth identity
@@ -108,7 +130,7 @@ export class AuthIdentityService {
     return { user: newUser, isNew: true };
   }
 
-  async findOrCreateUserByMagicLink(
+  private async resolveEmailUser(
     email: string,
   ): Promise<{ user: AuthUser; isNew: boolean }> {
     const existing = await this.authUserService.findByEmail(email);
@@ -135,10 +157,11 @@ export class AuthIdentityService {
     }
 
     // Create new user, if this instance lets new people in
-    await this.signupPolicy.assertMayRegister(email);
+    const approval = await this.signupPolicy.assertMayRegister(email);
     const newUser = await this.authUserService.createUser({
       email,
       name: '',
+      ...(approval && { signupApproval: approval }),
     });
     await this.identities.save(
       AuthIdentity.create({

@@ -24,7 +24,6 @@ export type DocSlug =
   | "municipalities"
   | "office"
   | "mcp"
-  | "llms"
   | "nfe"
   | "nfe-company"
   | "nfe-issue"
