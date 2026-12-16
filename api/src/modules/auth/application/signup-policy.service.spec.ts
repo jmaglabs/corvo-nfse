@@ -62,7 +62,10 @@ describe('SignupPolicyService', () => {
       service.assertApproved({ email: 'a@x.com', signupApproval: null }),
     ).not.toThrow();
     expect(() =>
-      service.assertApproved({ email: 'Boss@x.com', signupApproval: 'pending' }),
+      service.assertApproved({
+        email: 'Boss@x.com',
+        signupApproval: 'pending',
+      }),
     ).not.toThrow();
     expect(() =>
       service.assertApproved({ email: 'a@x.com', signupApproval: 'pending' }),
