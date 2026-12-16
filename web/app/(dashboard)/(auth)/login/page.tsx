@@ -11,13 +11,14 @@ import { safeNextPath } from "@/lib/safe-next";
 import { cn } from "@/lib/utils";
 import { CorvoWordmark } from "@/components/ui/corvo-logo";
 import { useApiErrorText } from "@/lib/use-api-error";
+import { useDeploymentConfig } from "@/lib/deployment-config-context";
 
 const posthogConfigured = Boolean(
   process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST,
 );
 
 type Mode = "signup" | "login";
-type Step = "email" | "code";
+type Step = "email" | "code" | "pending";
 
 const socialBtn =
   "group relative flex items-center justify-center gap-2.5 w-full rounded-[10px] border border-white/[0.09] bg-white/[0.03] px-4 py-3 text-[14px] font-medium text-text transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:border-white/20 hover:bg-white/[0.06] active:scale-[0.99] cursor-pointer";
@@ -38,7 +39,7 @@ function ErrorBox({ message }: { message: string }) {
   );
 }
 
-const OAUTH_ERRORS = new Set(["oauth_failed", "oauth_denied", "oauth_unavailable", "oauth_email_unverified", "signup_disabled"]);
+const OAUTH_ERRORS = new Set(["oauth_failed", "oauth_denied", "oauth_unavailable", "oauth_email_unverified", "signup_disabled", "account_rejected"]);
 
 function LoginPageContent() {
   const t = useTranslations("Login");
@@ -47,7 +48,9 @@ function LoginPageContent() {
   const searchParams = useSearchParams();
   const initialMode = searchParams.get("mode") === "signup" ? "signup" : "login";
   const [mode, setMode] = useState<Mode>(initialMode);
-  const [step, setStep] = useState<Step>("email");
+  // The social sign-in comes back with ?error=account_pending after recording the request.
+  const [step, setStep] = useState<Step>(searchParams.get("error") === "account_pending" ? "pending" : "email");
+  const { signupMode } = useDeploymentConfig();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState(() => {
@@ -91,6 +94,10 @@ function LoginPageContent() {
       setCode(""); setError(t("errors.invalidCredentials"));
     } else if (cause instanceof ApiError && cause.status === 403 && cause.code === "SIGNUP_DISABLED") {
       setCode(""); setError(t("errors.signup_disabled"));
+    } else if (cause instanceof ApiError && cause.status === 403 && cause.code === "ACCOUNT_PENDING_APPROVAL") {
+      setError(""); setCode(""); setChallenge(null); setStep("pending");
+    } else if (cause instanceof ApiError && cause.status === 403 && cause.code === "ACCOUNT_REJECTED") {
+      setCode(""); setError(t("errors.account_rejected"));
     } else if (cause instanceof ApiError && cause.status === 409) {
       setError(t("errors.workspaceConflict"));
     } else if (cause instanceof ApiError && [0, 502, 503].includes(cause.status)) {
@@ -134,17 +141,21 @@ function LoginPageContent() {
   };
 
   const title =
-    step === "code"
+    step === "pending"
+      ? t("pending.title")
+      : step === "code"
       ? t("magicLink.enterCode")
       : mode === "signup"
         ? t("signupTitle")
         : t("loginTitle");
 
   const subtitle =
-    step === "code"
+    step === "pending"
+      ? t("pending.text")
+      : step === "code"
       ? t("magicLink.codeSent", { email })
       : mode === "signup"
-        ? t("signupSubtitle")
+        ? t(signupMode === "approval" ? "signupApprovalSubtitle" : "signupSubtitle")
         : t("loginSubtitle");
 
   return (
@@ -284,6 +295,12 @@ function LoginPageContent() {
                       {loading ? t("magicLink.sending") : t("magicLink.sendCode")}
                     </button>
                   </>
+                )}
+
+                {step === "pending" && (
+                  <button type="button" className="btn btn-secondary w-full" onClick={() => changeMode("login")}>
+                    ← {t("magicLink.back")}
+                  </button>
                 )}
 
                 {step === "code" && (

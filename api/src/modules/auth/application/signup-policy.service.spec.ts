@@ -34,11 +34,49 @@ describe('SignupPolicyService', () => {
     expect(invitations.hasOpenInvitationForEmail).not.toHaveBeenCalled();
   });
 
-  it('is closed on a self-hosted instance when nothing is configured', async () => {
+  it('asks for approval on a self-hosted instance when nothing is configured', async () => {
     const { service } = build({ DEPLOYMENT_MODE: 'self_hosted' });
-    expect(service.mode()).toBe('closed');
-    await expect(service.assertMayRegister('new@x.com')).rejects.toMatchObject(
-      refused,
+    expect(service.mode()).toBe('approval');
+    await expect(service.assertMayRegister('new@x.com')).resolves.toBe(
+      'pending',
+    );
+  });
+
+  it('approval does not hold back a platform admin or someone a platform admin invited', async () => {
+    const admin = build({
+      AUTH_SIGNUP_MODE: 'approval',
+      PLATFORM_ADMIN_EMAILS: 'boss@x.com',
+    });
+    await expect(
+      admin.service.assertMayRegister('Boss@x.com'),
+    ).resolves.toBeUndefined();
+    const invited = build({ AUTH_SIGNUP_MODE: 'approval' }, true);
+    await expect(
+      invited.service.assertMayRegister('maria@x.com'),
+    ).resolves.toBeUndefined();
+  });
+
+  it('only approved accounts (and platform admins) may sign in', () => {
+    const { service } = build({ PLATFORM_ADMIN_EMAILS: 'boss@x.com' });
+    expect(() =>
+      service.assertApproved({ email: 'a@x.com', signupApproval: null }),
+    ).not.toThrow();
+    expect(() =>
+      service.assertApproved({ email: 'Boss@x.com', signupApproval: 'pending' }),
+    ).not.toThrow();
+    expect(() =>
+      service.assertApproved({ email: 'a@x.com', signupApproval: 'pending' }),
+    ).toThrow(
+      expect.objectContaining({
+        response: expect.objectContaining({ code: 'ACCOUNT_PENDING_APPROVAL' }),
+      }),
+    );
+    expect(() =>
+      service.assertApproved({ email: 'a@x.com', signupApproval: 'rejected' }),
+    ).toThrow(
+      expect.objectContaining({
+        response: expect.objectContaining({ code: 'ACCOUNT_REJECTED' }),
+      }),
     );
   });
 

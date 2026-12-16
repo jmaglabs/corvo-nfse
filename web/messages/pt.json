@@ -896,6 +896,7 @@
     "signupTitle": "Crie sua conta",
     "loginTitle": "Entrar no Corvo",
     "signupSubtitle": "Crie sua conta com um código enviado por e-mail. Sem senha.",
+    "signupApprovalSubtitle": "Peça sua conta com um código enviado por e-mail. Um administrador aprova o acesso.",
     "loginSubtitle": "Acesse sua conta.",
     "signUpWithGoogle": "Cadastrar com Google",
     "signInWithGoogle": "Entrar com Google",
@@ -926,7 +927,12 @@
       "oauth_denied": "Você cancelou o login. Escolha outra forma de entrar quando quiser.",
       "oauth_unavailable": "Este login ainda não está disponível. Entre com o código enviado por e-mail.",
       "oauth_email_unverified": "O e-mail dessa conta não está verificado no provedor. Verifique o e-mail lá ou entre com o código por e-mail.",
-      "signup_disabled": "Novos cadastros não estão abertos nesta instância. Peça a um administrador para convidar você."
+      "signup_disabled": "Novos cadastros não estão abertos nesta instância. Peça a um administrador para convidar você.",
+      "account_rejected": "Seu pedido de conta não foi aprovado. Fale com o administrador deste sistema."
+    },
+    "pending": {
+      "title": "Pedido enviado",
+      "text": "Sua conta está aguardando a aprovação de um administrador. Você recebe um e-mail quando ela for liberada."
     },
     "magicLink": {
       "sendCode": "Enviar código",
@@ -2197,6 +2203,8 @@
     "webhook_validation_error": "Os dados do webhook são inválidos.",
     "session_required": "Entre para continuar.",
     "signup_disabled": "Novos cadastros não estão abertos nesta instância. Peça a um administrador para convidar você.",
+    "account_pending_approval": "Sua conta está aguardando a aprovação de um administrador.",
+    "account_rejected": "Seu pedido de conta não foi aprovado.",
     "session_expired": "Sua sessão expirou. Entre novamente.",
     "csrf_invalid": "Não foi possível validar a requisição. Recarregue a página e tente de novo.",
     "tenant_access_denied": "Você não tem acesso a este espaço de trabalho.",
@@ -4005,8 +4013,30 @@
   "Admin": {
     "title": "Admin",
     "navLabel": "Seções do admin",
+    "signups": {
+      "title": "Cadastros",
+      "subtitle": "Pedidos de conta. Quem for aprovado recebe um e-mail e já pode entrar.",
+      "empty": "Nenhum pedido aguardando.",
+      "columns": {
+        "email": "E-mail",
+        "name": "Nome",
+        "requestedAt": "Pedido em",
+        "status": "Situação",
+        "actions": "Ações"
+      },
+      "status": {
+        "pending": "Aguardando",
+        "rejected": "Recusado"
+      },
+      "approve": "Aprovar",
+      "reject": "Recusar",
+      "approved": "{email} foi aprovado.",
+      "rejected": "{email} foi recusado.",
+      "failed": "Não foi possível concluir. Recarregue a página e tente de novo."
+    },
     "nav": {
       "overview": "Visão geral",
+      "signups": "Cadastros",
       "users": "Usuários",
       "attention": "Precisa de atenção",
       "audit": "Histórico",
@@ -4239,7 +4269,9 @@
         "user_viewed": "Abriu um usuário",
         "nfe_access_changed": "Mudou a liberação da NF-e",
         "nfce_access_set": "Mudou a liberação da NFC-e",
-        "svc_forced_exit": "Saiu da contingência (SVC)"
+        "svc_forced_exit": "Saiu da contingência (SVC)",
+        "signup_approved": "Aprovou um cadastro",
+        "signup_rejected": "Recusou um cadastro"
       },
       "success": "Feito",
       "failure": "Falhou"

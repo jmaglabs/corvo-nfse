@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { IAuthUserRepository } from '../domain/auth-user.repository';
-import { AuthUser } from '../domain/auth-user';
+import { AuthUser, SignupApproval } from '../domain/auth-user';
 import { AuthIdentityProvider } from '../domain/auth-identity';
 
 @Injectable()
@@ -11,7 +11,11 @@ export class AuthUserService {
     private readonly users: IAuthUserRepository,
   ) {}
 
-  async createUser(input: { email: string; name?: string }): Promise<AuthUser> {
+  async createUser(input: {
+    email: string;
+    name?: string;
+    signupApproval?: SignupApproval;
+  }): Promise<AuthUser> {
     const email = normalizeEmail(input.email);
     const existing = await this.users.findByEmail(email);
     if (existing) return existing;
@@ -23,6 +27,7 @@ export class AuthUserService {
       name: input.name || '',
       emailVerifiedAt: null,
       primaryIdentityType: null,
+      signupApproval: input.signupApproval ?? null,
       createdAt: now,
       updatedAt: now,
     });
@@ -92,6 +97,23 @@ export class AuthUserService {
   /** The person's own choice about the weekly summary e-mail. */
   async setWeeklySummary(userId: string, enabled: boolean): Promise<void> {
     await this.users.updateWeeklySummary(userId, enabled);
+  }
+
+  listUnapproved(limit: number): Promise<AuthUser[]> {
+    return this.users.listUnapproved(limit);
+  }
+
+  /** Lets a pending or rejected account sign in; false when it was neither. */
+  approveSignup(userId: string): Promise<boolean> {
+    return this.users.updateSignupApproval(userId, null, [
+      'pending',
+      'rejected',
+    ]);
+  }
+
+  /** Refuses a pending request. The account is kept, so it can still be approved later. */
+  rejectSignup(userId: string): Promise<boolean> {
+    return this.users.updateSignupApproval(userId, 'rejected', ['pending']);
   }
 
   async markLogin(authUserId: string, now = new Date()): Promise<void> {
