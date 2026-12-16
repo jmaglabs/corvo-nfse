@@ -3,12 +3,12 @@ import { runWithTenant } from '@/infra/persistence/typeorm/tenant-context.storag
 import { TenantMembershipOrmEntity } from '../entities/tenant-membership.orm-entity';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, MoreThan, Repository } from 'typeorm';
+import { In, IsNull, MoreThan, Not, Repository } from 'typeorm';
 import { AuthAuditEvent } from '@/modules/auth/domain/auth-audit-event';
 import { IAuthAuditEventRepository } from '@/modules/auth/domain/auth-audit-event.repository';
 import { AuthSession } from '@/modules/auth/domain/auth-session';
 import { IAuthSessionRepository } from '@/modules/auth/domain/auth-session.repository';
-import { AuthUser } from '@/modules/auth/domain/auth-user';
+import { AuthUser, SignupApproval } from '@/modules/auth/domain/auth-user';
 import { IAuthUserRepository } from '@/modules/auth/domain/auth-user.repository';
 import { OAuthAuthorizationCode } from '@/modules/auth/domain/oauth-authorization-code';
 import { IOAuthAuthorizationCodeRepository } from '@/modules/auth/domain/oauth-authorization-code.repository';
@@ -94,8 +94,33 @@ export class TypeOrmAuthUserRepository implements IAuthUserRepository {
     return toAuthUser(saved);
   }
 
-  update(user: AuthUser): Promise<AuthUser> {
-    return this.save(user);
+  async update(user: AuthUser): Promise<AuthUser> {
+    // signup_approval changes only through updateSignupApproval, so a stale read never undoes it.
+    const saved = await this.save({ ...user, signupApproval: undefined });
+    return { ...saved, signupApproval: user.signupApproval ?? null };
+  }
+
+  async listUnapproved(limit: number): Promise<AuthUser[]> {
+    const rows = await this.db.repository(AuthUserOrmEntity).find({
+      where: { signupApproval: Not(IsNull()) },
+      order: { signupApproval: 'ASC', createdAt: 'DESC' },
+      take: limit,
+    });
+    return rows.map(toAuthUser);
+  }
+
+  async updateSignupApproval(
+    authUserId: string,
+    approval: SignupApproval | null,
+    from: SignupApproval[],
+  ): Promise<boolean> {
+    const result = await this.db
+      .repository(AuthUserOrmEntity)
+      .update(
+        { id: authUserId, signupApproval: In(from) },
+        { signupApproval: approval },
+      );
+    return result.affected === 1;
   }
 
   async updateLastLoginAt(authUserId: string, at: Date): Promise<void> {
@@ -398,6 +423,7 @@ function toAuthUser(row: AuthUserOrmEntity): AuthUser {
       (row.primaryIdentityType as AuthUser['primaryIdentityType']) ?? null,
     lastLoginAt: row.lastLoginAt ?? null,
     weeklySummaryEnabled: row.weeklySummaryEnabled ?? true,
+    signupApproval: row.signupApproval ?? null,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };

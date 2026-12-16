@@ -1,4 +1,4 @@
-import { AuthUser } from './auth-user';
+import { AuthUser, SignupApproval } from './auth-user';
 
 export abstract class IAuthUserRepository {
   abstract findById(id: string): Promise<AuthUser | null>;
@@ -15,4 +15,12 @@ export abstract class IAuthUserRepository {
     authUserId: string,
     enabled: boolean,
   ): Promise<void>;
+  /** Accounts still pending or rejected, pending first, newest first. */
+  abstract listUnapproved(limit: number): Promise<AuthUser[]>;
+  /** Changes the approval only if it is still one of `from`; false when it was not. */
+  abstract updateSignupApproval(
+    authUserId: string,
+    approval: SignupApproval | null,
+    from: SignupApproval[],
+  ): Promise<boolean>;
 }

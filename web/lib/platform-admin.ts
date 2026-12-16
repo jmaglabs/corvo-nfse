@@ -57,9 +57,11 @@ export interface PlatformAttention {
   failedPayments: { tenantId: string; userId: string; source: "intent" | "subscription"; status: string; at: string }[];
 }
 export interface PlatformAuditEvent {
-  id: string; actorEmail: string; action: "credit_grant" | "user_viewed" | "nfe_access_changed" | "nfce_access_set" | "svc_forced_exit"; targetTenantId: string | null; targetUserId: string | null;
+  id: string; actorEmail: string; action: "credit_grant" | "user_viewed" | "nfe_access_changed" | "nfce_access_set" | "svc_forced_exit" | "signup_approved" | "signup_rejected"; targetTenantId: string | null; targetUserId: string | null;
   reason: string | null; payload: Record<string, unknown>; success: boolean; createdAt: string;
 }
+/** An account request that a platform admin has not approved. */
+export interface PlatformSignup { id: string; email: string; name: string; status: "pending" | "rejected"; createdAt: string }
 /** A UF whose NF-e goes through the SVC right now. Mirrors `PlatformSvcState` of the API contract. */
 export interface PlatformSvcState { uf: string; tpAmb: 1 | 2; authority: "SVCAN" | "SVCRS"; enteredAt: string | null; dhCont: string | null }
 export interface CreditGrantResult { tenantId: string; amount: number; balance: number; replayed: boolean }
@@ -72,6 +74,9 @@ export const platformAdmin = {
   users: async (params: PageParams & { search?: string } = {}, signal?: AbortSignal): Promise<Page<PlatformUserRow>> =>
     toPage(await request<ListBody<PlatformUserRow>>(`/platform/users${query(params)}`, { signal })),
   user: async (id: string, signal?: AbortSignal) => unwrap(await request<Envelope<PlatformUserDetail>>(`/platform/users/${idPath(id)}`, { signal })),
+  signups: async (signal?: AbortSignal) => unwrap(await request<Envelope<PlatformSignup[]>>("/platform/signups", { signal })),
+  decideSignup: async (id: string, decision: "approve" | "reject") =>
+    unwrap(await request<Envelope<{ id: string }>>(`/platform/signups/${idPath(id)}/${decision}`, { method: "POST" })),
   attention: async (signal?: AbortSignal) => unwrap(await request<Envelope<PlatformAttention>>("/platform/attention", { signal })),
   audit: async (params: PageParams = {}, signal?: AbortSignal): Promise<Page<PlatformAuditEvent>> =>
     toPage(await request<ListBody<PlatformAuditEvent>>(`/platform/audit${query(params)}`, { signal })),

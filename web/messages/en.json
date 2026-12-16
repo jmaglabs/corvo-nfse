@@ -896,6 +896,7 @@
     "signupTitle": "Create your account",
     "loginTitle": "Sign in to Corvo",
     "signupSubtitle": "Create your account with an email code. No password.",
+    "signupApprovalSubtitle": "Request your account with an email code. An administrator approves the access.",
     "loginSubtitle": "Access your account.",
     "signUpWithGoogle": "Sign up with Google",
     "signInWithGoogle": "Sign in with Google",
@@ -926,7 +927,12 @@
       "oauth_denied": "You cancelled the sign-in. Pick another way to sign in when you are ready.",
       "oauth_unavailable": "This sign-in is not available yet. Use the code sent to your email.",
       "oauth_email_unverified": "The email on that account is not verified with the provider. Verify it there or sign in with the email code.",
-      "signup_disabled": "New accounts are not open on this instance. Ask an administrator to invite you."
+      "signup_disabled": "New accounts are not open on this instance. Ask an administrator to invite you.",
+      "account_rejected": "Your account request was not approved. Contact the administrator of this system."
+    },
+    "pending": {
+      "title": "Request sent",
+      "text": "Your account is waiting for an administrator to approve it. You will get an email when it is ready."
     },
     "magicLink": {
       "sendCode": "Send code",
@@ -2197,6 +2203,8 @@
     "webhook_validation_error": "The webhook data is invalid.",
     "session_required": "Sign in to continue.",
     "signup_disabled": "New accounts are not open on this instance. Ask an administrator to invite you.",
+    "account_pending_approval": "Your account is waiting for an administrator to approve it.",
+    "account_rejected": "Your account request was not approved.",
     "session_expired": "Your session expired. Sign in again.",
     "csrf_invalid": "The request could not be validated. Reload the page and try again.",
     "tenant_access_denied": "You do not have access to this workspace.",
@@ -4005,8 +4013,30 @@
   "Admin": {
     "title": "Admin",
     "navLabel": "Admin sections",
+    "signups": {
+      "title": "Sign-ups",
+      "subtitle": "Account requests. Approved people get an email and can sign in.",
+      "empty": "No requests waiting.",
+      "columns": {
+        "email": "Email",
+        "name": "Name",
+        "requestedAt": "Requested",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "status": {
+        "pending": "Waiting",
+        "rejected": "Refused"
+      },
+      "approve": "Approve",
+      "reject": "Refuse",
+      "approved": "{email} was approved.",
+      "rejected": "{email} was refused.",
+      "failed": "Could not finish. Reload the page and try again."
+    },
     "nav": {
       "overview": "Overview",
+      "signups": "Sign-ups",
       "users": "Users",
       "attention": "Needs attention",
       "audit": "History",
@@ -4239,7 +4269,9 @@
         "user_viewed": "Opened a user",
         "nfe_access_changed": "Changed NF-e release",
         "nfce_access_set": "Changed NFC-e release",
-        "svc_forced_exit": "Left the SVC contingency"
+        "svc_forced_exit": "Left the SVC contingency",
+        "signup_approved": "Approved a sign-up",
+        "signup_rejected": "Refused a sign-up"
       },
       "success": "Done",
       "failure": "Failed"

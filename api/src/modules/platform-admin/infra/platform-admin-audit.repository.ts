@@ -11,7 +11,9 @@ export type PlatformAuditAction =
   // Old events: the NF-e release no longer exists, but the audit log keeps what was done.
   | 'nfe_access_changed'
   | 'nfce_access_set'
-  | 'svc_forced_exit';
+  | 'svc_forced_exit'
+  | 'signup_approved'
+  | 'signup_rejected';
 
 export interface PlatformAuditInput {
   actorUserId: string;

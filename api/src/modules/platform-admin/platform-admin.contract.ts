@@ -187,12 +187,23 @@ export type PlatformAuditEvent = {
     // Old events: the release no longer exists, but the audit log keeps what was done.
     | 'nfe_access_changed'
     | 'nfce_access_set'
-    | 'svc_forced_exit';
+    | 'svc_forced_exit'
+    | 'signup_approved'
+    | 'signup_rejected';
   targetTenantId: string | null;
   targetUserId: string | null;
   reason: string | null;
   payload: Record<string, unknown>;
   success: boolean;
+  createdAt: string;
+};
+
+/** An account request that a platform admin has not approved. */
+export type PlatformSignup = {
+  id: string;
+  email: string;
+  name: string;
+  status: 'pending' | 'rejected';
   createdAt: string;
 };
 
