@@ -98,7 +98,7 @@ function Guide({ company, canView, canManage }: { company: Company; canView: boo
     {header}
     <ul className="flex flex-col">
       {approved ? done(t("regimeDone", { regime: t(`regimes.${active.taxRegime}`) }), t("regimeDoneHint")) : todo(t("regimePending", { regime: t(`regimes.${active.taxRegime}`) }), t("regimePendingHint"), <div><Button variant="accent" loading={saving} onClick={() => void run(() => companies.approveFiscalProfile(company.id, active.id))}>{t("confirmRegime")}</Button></div>)}
-      {!needsService ? done(t("serviceNotNeeded"), t("serviceNotNeededHint"))
+      {company.issuesNfse === false ? null : !needsService ? done(t("serviceNotNeeded"), t("serviceNotNeededHint"))
         : serviceState === "approved" ? done(t("serviceDone", { service: serviceName }), t("serviceDoneHint"))
         : todo(t("serviceTitle"), t(serviceState === "missing" ? "serviceHint" : "serviceReviewHint"), serviceState === "missing" || serviceState === "unreviewed"
           ? <div className="grid gap-4 sm:grid-cols-2">

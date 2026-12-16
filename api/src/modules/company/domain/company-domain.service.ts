@@ -50,6 +50,21 @@ export function simplesRateIssues(
   return issues;
 }
 
+/** A company that issues no invoice at all makes no sense. Omitted means yes. */
+export function noteTypeIssues(
+  issuesNfse: boolean | undefined,
+  issuesNfe: boolean | undefined,
+): FiscalIssue[] {
+  if (issuesNfse !== false || issuesNfe !== false) return [];
+  return [
+    {
+      field: 'issuesNfse',
+      code: 'required',
+      message: 'the company must issue NFS-e, NF-e or both',
+    },
+  ];
+}
+
 /** The opening date is a real calendar day that is not in the future. */
 export function openingDateIssues(
   value: string | null | undefined,
@@ -125,7 +140,8 @@ export class CompanyDomainService {
     this.validateFiscalDefaults(input, issues, true);
     // The Simples Nacional rate is asked at registration; a MEI has none (ignored if sent).
     const simples = input.taxRegime === 'Simples Nacional';
-    if (simples && !input.simplesRate?.trim())
+    // Only the NFS-e carries it; issuing one without the rate is refused later.
+    if (simples && input.issuesNfse !== false && !input.simplesRate?.trim())
       issues.push({
         field: 'simplesRate',
         code: 'required',
@@ -134,6 +150,7 @@ export class CompanyDomainService {
       });
     if (simples) issues.push(...simplesRateIssues(input));
     issues.push(...openingDateIssues(input.openingDate));
+    issues.push(...noteTypeIssues(input.issuesNfse, input.issuesNfe));
     // municipalReg is optional even in live: the national system rejects the
     // provider's IM (E0120) when the municipality has no complementary data for it.
 

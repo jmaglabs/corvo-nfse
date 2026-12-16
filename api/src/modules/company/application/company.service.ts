@@ -27,7 +27,10 @@ import {
   CompanyAlreadyExistsError,
 } from '../domain/errors';
 import { normalizeTaxID } from '@/shared/tax-id';
-import { CompanyDomainService } from '../domain/company-domain.service';
+import {
+  CompanyDomainService,
+  noteTypeIssues,
+} from '../domain/company-domain.service';
 import type { TaxRegime } from '../domain/company';
 import { CompanyFiscalProfileService } from './company-fiscal-profile.service';
 import {
@@ -298,6 +301,13 @@ export class CompanyService {
       ]);
     delete normalized.taxId;
 
+    const issuesNfse = (normalized.issuesNfse ?? company.issuesNfse) !== false;
+    const noteTypes = noteTypeIssues(
+      issuesNfse,
+      normalized.issuesNfe ?? company.issuesNfe,
+    );
+    if (noteTypes.length) throw new FiscalValidationError(noteTypes);
+
     if (
       normalized.environment &&
       normalized.environment !== company.environment
@@ -343,9 +353,9 @@ export class CompanyService {
     if (regimeChanged) assertRegimeSupported(mergedRegime.taxRegime);
 
     // The rates only exist for Simples Nacional: ignored for a MEI, and required
-    // when a company becomes Simples Nacional without one.
+    // of a Simples Nacional company that issues NFS-e.
     if (mergedRegime.taxRegime === 'SIMPLES_NACIONAL') {
-      if (!(normalized.simplesRate ?? company.simplesRate))
+      if (issuesNfse && !(normalized.simplesRate ?? company.simplesRate))
         throw new FiscalValidationError([
           {
             field: 'simplesRate',

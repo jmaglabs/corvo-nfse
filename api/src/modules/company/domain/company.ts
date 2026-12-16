@@ -44,6 +44,10 @@ export interface CompanyProps {
   simplesIssRate?: string;
   /** Date the CNPJ opened (YYYY-MM-DD). The MEI limit of that year is proportional to the months open. */
   openingDate?: string;
+  /** Issues service invoices (NFS-e). Default true. */
+  issuesNfse?: boolean;
+  /** Issues product invoices (NF-e / NFC-e). Default true. */
+  issuesNfe?: boolean;
   /** The certificate this company issues with; null when it has none. */
   certificateId: string | null;
   /** Series the company's DPS numbers are issued in. Only changes through the sequence repository. */
@@ -92,6 +96,8 @@ export type CreateCompanyInput = {
   simplesIssRate?: string;
   /** YYYY-MM-DD. */
   openingDate?: string;
+  issuesNfse?: boolean;
+  issuesNfe?: boolean;
   address?: {
     street?: string;
     number?: string;
@@ -120,6 +126,8 @@ export type UpdateCompanyInput = {
   simplesIssRate?: string | null;
   /** YYYY-MM-DD; null removes it. */
   openingDate?: string | null;
+  issuesNfse?: boolean;
+  issuesNfe?: boolean;
   address?: {
     street?: string;
     number?: string;
@@ -168,6 +176,8 @@ export class Company {
       simplesRate: input.simplesRate?.trim(),
       simplesIssRate: input.simplesIssRate?.trim(),
       openingDate: input.openingDate?.trim() || undefined,
+      issuesNfse: input.issuesNfse ?? true,
+      issuesNfe: input.issuesNfe ?? true,
       certificateId: null,
       dpsSeries: input.dpsSeries?.trim() || '1',
       proxyStatus: 'unknown',
@@ -264,6 +274,14 @@ export class Company {
 
   get openingDate(): string | undefined {
     return this.props.openingDate;
+  }
+
+  get issuesNfse(): boolean {
+    return this.props.issuesNfse ?? true;
+  }
+
+  get issuesNfe(): boolean {
+    return this.props.issuesNfe ?? true;
   }
 
   get certificateId(): string | null {
@@ -424,6 +442,9 @@ export class Company {
       this.props.simplesIssRate = input.simplesIssRate?.trim();
     if (input.openingDate !== undefined)
       this.props.openingDate = input.openingDate?.trim() || undefined;
+    if (input.issuesNfse !== undefined)
+      this.props.issuesNfse = input.issuesNfse;
+    if (input.issuesNfe !== undefined) this.props.issuesNfe = input.issuesNfe;
     if (input.address !== undefined) {
       if (input.address === null) {
         // Clear all address fields

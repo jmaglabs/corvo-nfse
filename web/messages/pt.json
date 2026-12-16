@@ -1620,6 +1620,13 @@
     "backToOverview": "Voltar ao início"
   },
   "CompanyForm": {
+    "noteTypes": {
+      "section": "Que notas essa empresa emite?",
+      "hint": "Os campos abaixo mudam conforme a escolha. Dá para alterar depois, em Editar.",
+      "nfse": "Vai emitir nota de serviço (NFS-e)?",
+      "required": "Marque pelo menos um tipo de nota.",
+      "nfeAfterSave": "Depois de salvar, preencha os dados da NF-e no quadro que aparece na página da empresa."
+    },
     "nfe": {
       "section": "Nota de produto",
       "question": "Vai emitir nota de produto (NF-e / NFC-e)?",

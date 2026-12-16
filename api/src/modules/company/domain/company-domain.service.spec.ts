@@ -20,6 +20,21 @@ describe('CompanyDomainService', () => {
   });
 
   describe('validateAndNormalizeCreate', () => {
+    it('refuses a company that issues no invoice at all', () => {
+      expect(() =>
+        service.validateAndNormalizeCreate(
+          validCreate({ issuesNfse: false, issuesNfe: false }) as any,
+        ),
+      ).toThrow(FiscalValidationError);
+    });
+
+    it('does not ask the Simples rate of a company without NFS-e', () => {
+      const normalized = service.validateAndNormalizeCreate(
+        validCreate({ issuesNfse: false, simplesRate: undefined }),
+      );
+      expect(normalized.issuesNfse).toBe(false);
+    });
+
     it('requires the rate of a Simples Nacional company', () => {
       expect(() =>
         service.validateAndNormalizeCreate(

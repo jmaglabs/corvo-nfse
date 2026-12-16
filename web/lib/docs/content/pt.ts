@@ -381,6 +381,8 @@ const ptWithRetiredCredits: DocsTree = {
               { name: "tradeName", type: "string", required: false, description: "Até 200 caracteres." },
               { name: "municipalReg", type: "string ou null", required: false, description: "Opcional, e não vazia quando enviada. Fica guardada, mas **não vai na nota** a menos que `sendMunicipalReg` seja `true`. `null` limpa o valor (e desliga `sendMunicipalReg`)." },
               { name: "sendMunicipalReg", type: "boolean", required: false, description: "Padrão `false`. Envia a inscrição municipal na DPS só se o município registrou esta empresa no cadastro nacional e a Receita exigir; senão a nota é rejeitada (E0120)." },
+              { name: "issuesNfse", type: "boolean", required: false, description: "Emite nota de serviço (NFS-e). Padrão `true`; a alíquota do Simples só é exigida neste caso." },
+              { name: "issuesNfe", type: "boolean", required: false, description: "Emite nota de produto (NF-e / NFC-e). Padrão `true`. Pelo menos um dos dois precisa ser `true`." },
               { name: "municipalityCode", type: "string", required: true, description: "Código IBGE de exatamente 7 dígitos, obrigatório em teste e produção. Usado como município do emitente e padrão do local da prestação." },
               { name: "defaultServiceCode", type: "string", required: false, description: "Código nacional (cTribNac) de exatamente 6 dígitos; padrão das novas notas. Sem ele, informe `service.code` na emissão." },
               { name: "simpleNational", type: "boolean", required: false, description: "Se omitido, acompanha o regime (`true` para MEI e Simples Nacional)." },

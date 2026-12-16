@@ -12564,6 +12564,12 @@
             "format": "uuid",
             "type": "string"
           },
+          "issuesNfe": {
+            "type": "boolean"
+          },
+          "issuesNfse": {
+            "type": "boolean"
+          },
           "legalName": {
             "type": "string"
           },
@@ -12680,6 +12686,8 @@
           "tenantId",
           "legalName",
           "taxId",
+          "issuesNfse",
+          "issuesNfe",
           "fiscalSchemaVersion",
           "certificateId",
           "dpsSeries",
@@ -12899,6 +12907,14 @@
             "description": "DPS series the company starts with, a number from 1 to 99999. Omitted: the workspace default (2 in office mode, 1 otherwise).",
             "example": "2",
             "type": "string"
+          },
+          "issuesNfe": {
+            "description": "The company issues product invoices (NF-e / NFC-e).",
+            "type": "boolean"
+          },
+          "issuesNfse": {
+            "description": "The company issues service invoices (NFS-e). Default true; at least one of issuesNfse and issuesNfe must stay true.",
+            "type": "boolean"
           },
           "legalName": {
             "maxLength": 200,
@@ -19798,6 +19814,14 @@
             "maxLength": 6,
             "nullable": true,
             "type": "string"
+          },
+          "issuesNfe": {
+            "description": "The company issues product invoices (NF-e / NFC-e).",
+            "type": "boolean"
+          },
+          "issuesNfse": {
+            "description": "The company issues service invoices (NFS-e). At least one of issuesNfse and issuesNfe must stay true.",
+            "type": "boolean"
           },
           "legalName": {
             "maxLength": 200,

@@ -124,6 +124,19 @@ export class CreateCompanyDto {
   @IsOptional()
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
   openingDate?: string;
+  @ApiPropertyOptional({
+    description:
+      'The company issues service invoices (NFS-e). Default true; at least one of issuesNfse and issuesNfe must stay true.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  issuesNfse?: boolean;
+  @ApiPropertyOptional({
+    description: 'The company issues product invoices (NF-e / NFC-e).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  issuesNfe?: boolean;
   @IsOptional() @ValidateNested() @Type(() => AddressDto) address?: AddressDto;
   @ApiPropertyOptional({
     type: String,
@@ -212,6 +225,19 @@ export class UpdateCompanyDto {
   openingDate?: string | null;
   @IsOptional()
   @ValidateNested()
+  @ApiPropertyOptional({
+    description:
+      'The company issues service invoices (NFS-e). At least one of issuesNfse and issuesNfe must stay true.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  issuesNfse?: boolean;
+  @ApiPropertyOptional({
+    description: 'The company issues product invoices (NF-e / NFC-e).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  issuesNfe?: boolean;
   @Type(() => AddressDto)
   address?: AddressDto | null; // null = clear address
   @ApiPropertyOptional({
