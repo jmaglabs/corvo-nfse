@@ -94,3 +94,43 @@ describe("creating a company: optional NF-e / NFC-e step", () => {
     expect(mocks.update).not.toHaveBeenCalled();
   });
 });
+
+describe("which invoices the company issues", () => {
+  const nfseBox = () => screen.getByLabelText(/Will you issue service invoices/) as HTMLInputElement;
+
+  it("starts with NFS-e only and sends the choice", async () => {
+    await reachFiscalStep();
+    expect(nfseBox().checked).toBe(true);
+    create();
+    await screen.findByText("certificate-upload");
+    expect(onSave.mock.calls[0][0]).toMatchObject({ issuesNfse: true, issuesNfe: false });
+  });
+
+  it("without NFS-e, hides the service fields and does not send the Simples rate", async () => {
+    await reachFiscalStep();
+    fireEvent.click(checkbox()); fireEvent.click(nfseBox());
+    expect(screen.queryByLabelText(/Effective Simples rate/i)).toBeNull();
+    expect(screen.queryByLabelText(/Municipal registration/i)).toBeNull();
+    create();
+    await screen.findByText("certificate-upload");
+    expect(onSave.mock.calls[0][0]).toMatchObject({ issuesNfse: false, issuesNfe: true });
+    expect(onSave.mock.calls[0][0]).not.toHaveProperty("simplesRate");
+  });
+
+  it("requires at least one type", async () => {
+    await reachFiscalStep();
+    fireEvent.click(nfseBox()); create();
+    await screen.findByText("Select at least one invoice type.");
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it("lets an existing company turn on a type it had left out", async () => {
+    const company = { id: "company-9", legalName: "EMPRESA EXEMPLO LTDA", taxId: "11222333000181", taxRegime: "MEI", municipalityCode: "3550308", address: {}, issuesNfse: true, issuesNfe: false } as never;
+    render(<NextIntlClientProvider locale="en" messages={messages}><CompanyForm company={company} onSave={onSave} onCancel={vi.fn()} /></NextIntlClientProvider>);
+    expect(checkbox().checked).toBe(false);
+    fireEvent.click(checkbox());
+    fireEvent.click(screen.getByRole("button", { name: "Save company" }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
+    expect(onSave.mock.calls[0][0]).toMatchObject({ issuesNfse: true, issuesNfe: true });
+  });
+});

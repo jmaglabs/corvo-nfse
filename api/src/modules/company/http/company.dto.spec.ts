@@ -110,3 +110,27 @@ describe('specialRegime / specialTaxRegime (regEspTrib, E0174/E0175 scope)', () 
     });
   });
 });
+
+describe('issuesNfse / issuesNfe on update', () => {
+  const check = (body: Record<string, unknown>) =>
+    validate(plainToInstance(UpdateCompanyDto, body), {
+      whitelist: true,
+      forbidNonWhitelisted: true,
+    });
+
+  it('accepts the flags together with the address, or without either', async () => {
+    expect(
+      await check({
+        issuesNfse: false,
+        issuesNfe: true,
+        address: { city: 'São Paulo' },
+      }),
+    ).toEqual([]);
+    expect(await check({ municipalityCode: '3170206' })).toEqual([]);
+  });
+
+  it('rejects a flag that is not a boolean', async () => {
+    const errors = await check({ issuesNfse: 'yes' });
+    expect(errors.map((error) => error.property)).toEqual(['issuesNfse']);
+  });
+});

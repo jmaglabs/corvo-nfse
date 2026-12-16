@@ -1620,6 +1620,13 @@
     "backToOverview": "Back to overview"
   },
   "CompanyForm": {
+    "noteTypes": {
+      "section": "Which invoices does this company issue?",
+      "hint": "The fields below follow your choice. You can change it later, under Edit.",
+      "nfse": "Will you issue service invoices (NFS-e)?",
+      "required": "Select at least one invoice type.",
+      "nfeAfterSave": "After saving, fill in the NF-e data in the card that appears on the company page."
+    },
     "nfe": {
       "section": "Product invoices",
       "question": "Will you issue product invoices (NF-e / NFC-e)?",

@@ -5,6 +5,9 @@ There are no tagged releases yet: the maintained version is the current code on 
 
 ## Unreleased
 
+### Changed
+- **Tipos de nota por empresa.** O cadastro pergunta se a empresa emite NFS-e e NF-e/NFC-e, e a página e a edição mostram só os campos do que ela emite. Dá para marcar depois o que ficou de fora. Empresas já cadastradas continuam com os dois. Na API: `issuesNfse` e `issuesNfe` (padrão `true`; pelo menos um), e a alíquota do Simples só é exigida de quem emite NFS-e.
+
 ### Fixed
 - **Endereço da API na tela.** Chaves de API, Agentes de IA e o manual (`/docs`) mostram o endereço da própria instalação (`PUBLIC_API_URL` do `.env`), e não mais `api.corvo.tech`.
 
