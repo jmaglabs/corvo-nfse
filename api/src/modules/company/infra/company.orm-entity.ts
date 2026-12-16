@@ -178,6 +178,13 @@ export class CompanyOrmEntity {
   @Column({ name: 'opening_date', type: 'date', nullable: true })
   openingDate?: string | null;
 
+  /** Which invoices the company issues; drives what its screens show. */
+  @Column({ name: 'issues_nfse', type: 'boolean', default: true })
+  issuesNfse!: boolean;
+
+  @Column({ name: 'issues_nfe', type: 'boolean', default: true })
+  issuesNfe!: boolean;
+
   @Column({
     name: 'fiscal_schema_version',
     type: 'varchar',

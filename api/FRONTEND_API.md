@@ -289,7 +289,9 @@ da documentação. Caminhos relativos a `/v1`; `S/K` = sessão ou chave de API.
 (`MEI` ou `Simples Nacional`; outros regimes retornam `422 ERROR_TAX_REGIME_NOT_SUPPORTED`) e
 `municipalityCode` (código IBGE de 7 dígitos, em `test` e `live`).
 Opcionais `tradeName`, `municipalReg` (opcional; guardada, mas **não enviada** na nota a menos que `sendMunicipalReg` seja `true`, padrão `false` — a Receita rejeita com E0120 se o município não tiver o dado), `defaultServiceCode`
-(cTribNac de 6 dígitos), `simpleNational`, `specialRegime`, `address`.
+(cTribNac de 6 dígitos), `simpleNational`, `specialRegime`, `address`,
+`issuesNfse` e `issuesNfe` (o que a empresa emite; padrão `true`, pelo menos um;
+`simplesRate` só é exigida com `issuesNfse`).
 UpdateCompany aceita os mesmos campos, todos opcionais (`defaultServiceCode:
 null` remove o padrão). Address: `street`, `number`, `complement`, `district`,
 `city`, `state`, `zip`, todos opcionais.

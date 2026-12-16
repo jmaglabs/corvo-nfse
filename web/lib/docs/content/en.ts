@@ -375,6 +375,8 @@ const enWithRetiredCredits: DocsTree = {
               { name: "tradeName", type: "string", required: false, description: "Up to 200 characters." },
               { name: "municipalReg", type: "string or null", required: false, description: "Optional, and nonblank when sent. It is stored but **not sent on the invoice** unless `sendMunicipalReg` is `true`. `null` clears it (and turns `sendMunicipalReg` off)." },
               { name: "sendMunicipalReg", type: "boolean", required: false, description: "Default `false`. Send the municipal registration in the DPS only if the city registered this company in the national registry and the tax authority requires it; otherwise the invoice is rejected (E0120)." },
+              { name: "issuesNfse", type: "boolean", required: false, description: "Issues service invoices (NFS-e). Default `true`; the Simples rate is only required in this case." },
+              { name: "issuesNfe", type: "boolean", required: false, description: "Issues product invoices (NF-e / NFC-e). Default `true`. At least one of the two must be `true`." },
               { name: "municipalityCode", type: "string", required: true, description: "Exactly 7 digits (IBGE), required in test and live mode. Used as the issuer municipality and default service location." },
               { name: "defaultServiceCode", type: "string", required: false, description: "Exactly 6 digits (cTribNac); default for new invoices. Without it, provide `service.code` when issuing." },
               { name: "simpleNational", type: "boolean", required: false, description: "If omitted, follows the regime (`true` for MEI and Simples Nacional)." },

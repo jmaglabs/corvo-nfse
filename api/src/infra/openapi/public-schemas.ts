@@ -189,6 +189,8 @@ export const COMPONENT_SCHEMAS: Record<string, Schema> = {
             'Date the CNPJ opened. Sizes the MEI yearly limit of the first year. Filled from the public CNPJ registry when it is not sent.',
         }),
       ),
+      issuesNfse: bool(),
+      issuesNfe: bool(),
       fiscalSchemaVersion: str(),
       certificateId: nullable(
         uuid({

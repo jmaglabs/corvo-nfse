@@ -424,6 +424,8 @@ export interface Company {
   simplesRate?: string; simplesIssRate?: string;
   /** Date the company opened (YYYY-MM-DD); used for the proportional MEI limit in the first year. */
   openingDate?: string | null;
+  /** Which invoices the company issues. Missing means yes. */
+  issuesNfse?: boolean; issuesNfe?: boolean;
   environment: CompanyEnvironment; address: CompanyAddress;
   status: CompanyStatus; /** What is still missing before the company is ready, from the API. */ setupGaps?: SetupGap[];
   /** What the Sefin said about the company's municipality; only on the single-company read. */
@@ -445,6 +447,7 @@ export interface CreateCompanyInput {
   openingDate?: string;
   /** Required for Simples Nacional, ignored for MEI. */
   simplesRate?: string; simplesIssRate?: string;
+  issuesNfse?: boolean; issuesNfe?: boolean;
   address?: CompanyAddress;
 }
 export type UpdateCompanyInput = Partial<Omit<CreateCompanyInput, "taxId" | "municipalReg" | "defaultServiceCode" | "simplesIssRate" | "address" | "openingDate">> & {
