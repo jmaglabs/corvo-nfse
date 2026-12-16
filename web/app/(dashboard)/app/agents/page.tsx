@@ -7,7 +7,9 @@ import { useLocale, useTranslations } from "next-intl";
 import posthog from "posthog-js";
 import { collectAll, mcp, type McpConnection } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { MCP_SERVER_URL } from "@/lib/mcp-config";
+import { apiOrigin } from "@/lib/deployment-config";
+import { useDeploymentConfig } from "@/lib/deployment-config-context";
+import { mcpServerUrl } from "@/lib/mcp-config";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -48,8 +50,7 @@ const CLIENTS = ["claude-code", "claude-desktop", "cursor", "vscode", "codex", "
 type ClientId = (typeof CLIENTS)[number];
 
 /** Config snippet each agent needs; the server URL is the only value that is not translated. */
-function sampleFor(client: ClientId): CodeSample | null {
-  const url = MCP_SERVER_URL;
+function sampleFor(client: ClientId, url: string): CodeSample | null {
   switch (client) {
     case "claude-code": return { label: "bash", language: "bash", code: `claude mcp add --transport http corvo ${url}` };
     case "cursor": return { label: ".cursor/mcp.json", language: "json", code: JSON.stringify({ mcpServers: { corvo: { url } } }, null, 2) };
@@ -66,7 +67,8 @@ function SetupCard({ locale }: { locale: string }) {
   const tools = t.raw("toolList") as string[];
   const after = t.raw("after") as string[];
   const steps = t.raw(`clients.${client}.steps`) as string[];
-  const sample = sampleFor(client);
+  const serverUrl = mcpServerUrl(apiOrigin(useDeploymentConfig()));
+  const sample = sampleFor(client, serverUrl);
 
   const onKeyDown = (event: React.KeyboardEvent, index: number) => {
     const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
@@ -86,8 +88,8 @@ function SetupCard({ locale }: { locale: string }) {
         <div className="flex flex-col gap-2">
           <p className="text-[13px] font-medium">{t("serverUrl")}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <code className="min-w-0 flex-1 truncate rounded-[10px] border border-border bg-surface px-3 py-2 font-mono text-[13px]">{MCP_SERVER_URL}</code>
-            <CopyButton value={MCP_SERVER_URL} />
+            <code className="min-w-0 flex-1 truncate rounded-[10px] border border-border bg-surface px-3 py-2 font-mono text-[13px]">{serverUrl}</code>
+            <CopyButton value={serverUrl} />
           </div>
         </div>
 

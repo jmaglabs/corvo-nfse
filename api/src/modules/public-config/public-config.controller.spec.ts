@@ -29,6 +29,7 @@ describe('GET /config', () => {
       DEPLOYMENT_MODE: 'cloud',
       AUTH_SIGNUP_MODE: 'open',
       TURNSTILE_SITE_KEY: '0x4AAAA-site-key',
+      PUBLIC_API_URL: 'https://api.minhaempresa.com.br/v1/',
     });
     const res = await request(app.getHttpServer()).get('/config').expect(200);
     expect(res.body).toEqual({
@@ -36,6 +37,7 @@ describe('GET /config', () => {
       billingEnabled: true,
       signupMode: 'open',
       turnstileSiteKey: '0x4AAAA-site-key',
+      publicApiUrl: 'https://api.minhaempresa.com.br',
     });
     expect(res.headers['cache-control']).toBe('public, max-age=60');
     await app.close();
@@ -52,11 +54,12 @@ describe('GET /config', () => {
       billingEnabled: false,
       signupMode: 'closed',
       turnstileSiteKey: null,
+      publicApiUrl: null,
     });
     await app.close();
   });
 
-  it('exposes exactly four fields and never a secret', async () => {
+  it('exposes exactly five fields and never a secret', async () => {
     const app = await appWith({
       DEPLOYMENT_MODE: 'cloud',
       TURNSTILE_SECRET_KEY: 'secret',
@@ -67,6 +70,7 @@ describe('GET /config', () => {
     expect(Object.keys(res.body).sort()).toEqual([
       'billingEnabled',
       'deploymentMode',
+      'publicApiUrl',
       'signupMode',
       'turnstileSiteKey',
     ]);

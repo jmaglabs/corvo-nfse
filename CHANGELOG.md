@@ -5,6 +5,9 @@ There are no tagged releases yet: the maintained version is the current code on 
 
 ## Unreleased
 
+### Fixed
+- **Endereço da API na tela.** Chaves de API, Agentes de IA e o manual (`/docs`) mostram o endereço da própria instalação (`PUBLIC_API_URL` do `.env`), e não mais `api.corvo.tech`.
+
 ### Removed
 - **Site público e venda de planos.** A instalação abre direto no login; o manual da API (`/docs`) só aparece para quem entrou.
 

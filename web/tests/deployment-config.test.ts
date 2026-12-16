@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CLOUD_DEFAULT_CONFIG, fetchDeploymentConfig } from "@/lib/deployment-config";
 
-const selfHosted = { deploymentMode: "self_hosted", billingEnabled: false, signupMode: "closed", turnstileSiteKey: null };
+const selfHosted = { deploymentMode: "self_hosted", billingEnabled: false, signupMode: "closed", turnstileSiteKey: null, publicApiUrl: "https://api.minhaempresa.com.br" };
 
 describe("fetchDeploymentConfig", () => {
   beforeEach(() => { vi.stubEnv("API_BASE_URL", "http://api.test"); });
