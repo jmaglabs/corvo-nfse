@@ -4,6 +4,8 @@ export interface DeploymentConfig {
   billingEnabled: boolean;
   signupMode: string;
   turnstileSiteKey: string | null;
+  /** This installation's API origin (its `PUBLIC_API_URL`). Null when the API does not say. */
+  publicApiUrl: string | null;
 }
 
 /**
@@ -18,7 +20,11 @@ export const CLOUD_DEFAULT_CONFIG: DeploymentConfig = {
   billingEnabled: true,
   signupMode: "open",
   turnstileSiteKey: null,
+  publicApiUrl: null,
 };
+
+/** API origin to show on screen. The placeholder never sends anyone's key to another company's server. */
+export const apiOrigin = (config: DeploymentConfig) => config.publicApiUrl ?? "https://api.example.com";
 
 function parse(body: unknown): DeploymentConfig | null {
   if (!body || typeof body !== "object") return null;
@@ -30,6 +36,7 @@ function parse(body: unknown): DeploymentConfig | null {
     billingEnabled: value.billingEnabled,
     signupMode: typeof value.signupMode === "string" ? value.signupMode : CLOUD_DEFAULT_CONFIG.signupMode,
     turnstileSiteKey: typeof value.turnstileSiteKey === "string" ? value.turnstileSiteKey : null,
+    publicApiUrl: typeof value.publicApiUrl === "string" ? value.publicApiUrl : null,
   };
 }
 

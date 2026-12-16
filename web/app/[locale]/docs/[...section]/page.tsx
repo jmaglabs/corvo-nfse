@@ -3,6 +3,8 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { DocBlocks } from "@/components/docs/doc-blocks";
 import { DocsHeader } from "@/components/docs/docs-header";
+import { apiOrigin, fetchDeploymentConfig } from "@/lib/deployment-config";
+import { withInstanceUrls } from "@/lib/docs/instance-urls";
 import { getDocsTree } from "@/lib/docs/registry";
 import type { DocSlug } from "@/lib/docs/types";
 import { requireSession } from "@/lib/require-session";
@@ -30,6 +32,7 @@ export default async function DocsSectionPage({
   const page = tree.pages[section[0] as DocSlug];
   if (!page) notFound();
   await requireSession(`/${locale}/docs/${section[0]}`);
+  const blocks = withInstanceUrls(page.blocks, apiOrigin(await fetchDeploymentConfig()), process.env.APP_ORIGIN ?? "");
 
   return (
     <>
@@ -43,7 +46,7 @@ export default async function DocsSectionPage({
         <p className="mt-3 max-w-2xl text-text-3">{page.description}</p>
       )}
       <div className="mt-8">
-        <DocBlocks blocks={page.blocks} copy={tree.chrome.copy} />
+        <DocBlocks blocks={blocks} copy={tree.chrome.copy} />
       </div>
     </>
   );

@@ -14,6 +14,8 @@ import { Modal } from "@/components/ui/modal";
 import { PageHeader } from "@/components/ui/page-header";
 import { cn } from "@/lib/utils";
 import { apiKeys, collectAll, type ApiKey } from "@/lib/api";
+import { apiOrigin } from "@/lib/deployment-config";
+import { useDeploymentConfig } from "@/lib/deployment-config-context";
 import type { KeyEnvironment, KeyScope } from "@/lib/types";
 import { timeAgo } from "@/lib/i18n-helpers";
 import { useApiErrorText } from "@/lib/use-api-error";
@@ -44,6 +46,7 @@ function daysUntil(isoDate: string): number {
 
 export default function ApiKeysPage() {
   const t = useTranslations("ApiKeys");
+  const apiUrl = apiOrigin(useDeploymentConfig());
   const apiError = useApiErrorText();
   const tc = useTranslations("Common");
 
@@ -300,7 +303,7 @@ export default function ApiKeysPage() {
             <span className="text-text">
               &quot;X-API-KEY: <span className="text-accent">crv_live_****...****8f3a</span>&quot;
             </span>{" "}
-            <span className="text-text-3">https://api.corvo.tech/v1/invoices</span>
+            <span className="text-text-3">{`${apiUrl}/v1/invoices`}</span>
           </code>
         </pre>
       </Card>
