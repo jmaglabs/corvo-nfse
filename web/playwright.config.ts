@@ -6,6 +6,6 @@ export default defineConfig({
   use: { baseURL: "http://localhost:4100", headless: true, trace: "retain-on-failure" },
   webServer: {
     command: "yarn start --port 4100", url: "http://localhost:4100/login", reuseExistingServer: false,
-    timeout: 60_000, env: { APP_ORIGIN: "http://localhost:4100", SITE_ACCESS_MODE: "open" },
+    timeout: 60_000, env: { APP_ORIGIN: "http://localhost:4100" },
   },
 });

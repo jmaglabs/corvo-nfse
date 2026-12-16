@@ -10,6 +10,12 @@ describe("safeNextPath", () => {
     expect(safeNextPath("/accept-invite")).toBe("/accept-invite");
   });
 
+  it("keeps a page of the API manual", () => {
+    expect(safeNextPath("/pt/docs")).toBe("/pt/docs");
+    expect(safeNextPath("/en/docs/webhooks")).toBe("/en/docs/webhooks");
+    expect(safeNextPath("/pt/docs/a/b")).toBeNull();
+  });
+
   it.each([
     null, undefined, "", "/app", "/mcp/authorize/../app", "//evil.example/mcp/authorize", "https://evil.example/mcp/authorize",
     "/\\evil.example", "javascript:alert(1)", "mcp/authorize",

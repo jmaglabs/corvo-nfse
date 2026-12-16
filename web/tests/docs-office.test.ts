@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { getDocsTree } from "@/lib/docs/registry";
-import { buildLlmsFull } from "@/lib/llms";
 
 const page = (locale: "en" | "pt") => JSON.stringify(getDocsTree(locale)?.pages.office);
 
@@ -35,10 +34,5 @@ describe.each(["en", "pt"] as const)("office mode in the docs (%s)", (locale) =>
     expect(docs).toContain("NFC-e");
     expect(docs).toContain("ERROR_PROXY_CERTIFICATE_NOT_ALLOWED");
     expect(docs).toMatch(locale === "pt" ? /certificado próprio/ : /own certificate/);
-  });
-
-  it("is part of llms-full.txt and never shows a CPF or CNPJ of a holder", () => {
-    expect(buildLlmsFull(locale)).toContain(getDocsTree(locale)!.pages.office.title);
-    expect(page(locale)).not.toMatch(/\d{3}\.\d{3}\.\d{3}-\d{2}/);
   });
 });

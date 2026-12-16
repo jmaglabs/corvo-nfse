@@ -48,7 +48,7 @@ Corvo is a REST API and MCP server to issue Brazilian electronic invoices, focus
 | Documents and delivery | PDF and XML storage, signed download links, email delivery and signed webhooks for every status change (with automatic retries and a delivery log). |
 | Sales and payment integrations | Connect a platform and every approved sale becomes an invoice on its own, with your rules and retries, and optional cancellation on refund. Connectors on `main`: Stripe, AbacatePay, Woovi, PushinPay, Hotmart and Kiwify. See [how to build a connector](docs/integrations/new-connector.md). |
 | SDKs | Official SDKs for Node.js, Python, Go, PHP, Ruby, Rust, Java, Elixir and .NET, all on the same API (list in the [API reference](https://corvo.tech/en/docs/sdks)). |
-| AI agents | A remote MCP server lets agents issue, query, cancel, import and schedule invoices, and `llms.txt` lets a coding agent write the integration for you. |
+| AI agents | A remote MCP server lets agents issue, query, cancel, import and schedule invoices. |
 | Dashboard | Companies, invoices, API keys, members, billing and connected agents, in English or Portuguese. |
 | Fiscal environments | Test and live are kept apart. No test note has fiscal value. By default (`NFSE_TEST_PROVIDER=sefin`) test emits on the Sefin Produção Restrita and needs an active A1 certificate; with `NFSE_TEST_PROVIDER=fake` it is simulated, with no Receita call and no certificate. See [SELF_HOSTING.md](SELF_HOSTING.md). |
 | Plans and credits | A free test environment, 5 free invoices for every new cloud account, paid plans with monthly allowances and single-invoice credits. Public prices at `GET /v1/plans`. |
@@ -235,10 +235,9 @@ API and worker share backend code and run as separate production processes. Each
 | Where | What |
 | --- | --- |
 | API reference at `/en/docs` and `/pt/docs` (on the local stack: [localhost:4000/en/docs](http://localhost:4000/en/docs)) | Endpoints, errors, webhooks, billing and AI agents. |
-| `/llms.txt` and `/llms-full.txt` (source: [web/lib/llms.ts](web/lib/llms.ts)) | The same documentation for AI tools. |
 | [SELF_HOSTING.md](SELF_HOSTING.md) | Run Corvo on your own infrastructure (Compose, Caddy or Dokploy). |
 | [deploy/README.md](deploy/README.md) | Docker files and the tax calculator. |
-| [docs/openapi](docs/openapi) | The public API contract (`openapi.json`, also at `https://corvo.tech/openapi.json`), its route table and the changelog for SDK maintainers. |
+| [docs/openapi](docs/openapi) | The public API contract (`openapi.json`), its route table and the changelog for SDK maintainers. |
 | [docs/integrations](docs/integrations) | [How to build a connector](docs/integrations/new-connector.md) and the [design](docs/integrations/architecture.md) behind sales and payment integrations (design in Portuguese). |
 | [docs/architecture.md](docs/architecture.md) | How it works inside: outbox, credit ledger, transactions, statuses and queues, with diagrams (in Portuguese). |
 | [docs/fiscal](docs/fiscal) | Fiscal rules, examples, limitations, observability and runbooks, including NF-e and NFC-e (in Portuguese). |

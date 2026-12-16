@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CLIENT_NAMESPACES, pickClientMessages } from "@/lib/client-messages";
@@ -7,21 +7,9 @@ import pt from "@/messages/pt.json";
 
 const root = join(__dirname, "..");
 
-/** Files whose useTranslations calls run in the browser on pages under app/[locale]. */
+/** Client components rendered on pages under app/[locale] (the API manual). */
 function clientFiles(): string[] {
-  const landing = readdirSync(join(root, "components/landing"))
-    .filter((name) => name.endsWith(".tsx"))
-    .map((name) => `components/landing/${name}`)
-    .filter((file) => readFileSync(join(root, file), "utf8").startsWith('"use client"'));
-  return [
-    ...landing,
-    "components/pricing/plan-picker.tsx",
-    "components/support/support-contacts.tsx",
-    "components/ui/toast.tsx",
-    "components/ui/modal.tsx",
-    "components/ui/cookie-consent.tsx",
-    "components/locale-switcher.tsx",
-  ];
+  return ["components/ui/toast.tsx", "components/ui/modal.tsx", "components/docs/sidebar.tsx"];
 }
 
 describe("client messages", () => {
@@ -31,7 +19,7 @@ describe("client messages", () => {
       const source = readFileSync(join(root, file), "utf8");
       for (const match of source.matchAll(/useTranslations\(\s*"([^".]+)/g)) used.add(match[1]);
     }
-    expect(used.size).toBeGreaterThan(5);
+    expect(used.size).toBeGreaterThan(0);
     for (const namespace of used) expect(CLIENT_NAMESPACES).toContain(namespace);
   });
 

@@ -45,7 +45,6 @@ describe("docs registry structure", () => {
       "municipalities",
       "office",
       "mcp",
-      "llms",
     ]);
   });
 
