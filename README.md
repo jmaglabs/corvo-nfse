@@ -48,7 +48,7 @@ O Corvo é uma API REST e um servidor MCP para emitir notas fiscais eletrônicas
 | Documentos e entrega | Guarda PDF e XML, links de download assinados, envio por e-mail e webhooks assinados a cada mudança de status (com novas tentativas automáticas e registro dos envios). |
 | Integrações de vendas e pagamentos | Conecte uma plataforma e cada venda aprovada vira nota sozinha, com as suas regras e novas tentativas, e cancelamento opcional no reembolso. Conectores na `main`: Stripe, AbacatePay, Woovi, PushinPay, Hotmart e Kiwify. Veja [como criar um conector](docs/integrations/new-connector.md) (em inglês). |
 | SDKs | SDKs oficiais para Node.js, Python, Go, PHP, Ruby, Rust, Java, Elixir e .NET, todos sobre a mesma API (lista na [referência da API](https://corvo.tech/pt/docs/sdks)). |
-| Agentes de IA | Um servidor MCP remoto permite que agentes emitam, consultem, cancelem, importem e agendem notas, e o `llms.txt` permite que um agente de código escreva a integração para você. |
+| Agentes de IA | Um servidor MCP remoto permite que agentes emitam, consultem, cancelem, importem e agendem notas. |
 | Painel | Empresas, notas, chaves de API, membros, cobrança e agentes conectados, em português ou inglês. |
 | Ambientes fiscais | Teste e produção ficam separados. Nenhuma nota de teste tem valor fiscal. Por padrão (`NFSE_TEST_PROVIDER=sefin`) o teste emite na Produção Restrita da Sefin e precisa de um certificado A1 ativo; com `NFSE_TEST_PROVIDER=fake` é simulado, sem Receita e sem certificado. Veja o [SELF_HOSTING.md](SELF_HOSTING.md). |
 | Planos e créditos | Um ambiente de teste gratuito, 5 notas grátis para cada conta nova na nuvem, planos pagos com franquia mensal e créditos avulsos por nota. Preços públicos em `GET /v1/plans`. |
@@ -235,10 +235,9 @@ A API e o worker compartilham código de backend e rodam como processos separado
 | Onde | O quê |
 | --- | --- |
 | Referência da API em `/pt/docs` e `/en/docs` (no ambiente local: [localhost:4000/pt/docs](http://localhost:4000/pt/docs)) | Endpoints, erros, webhooks, cobrança e agentes de IA. |
-| `/llms.txt` e `/llms-full.txt` (código: [web/lib/llms.ts](web/lib/llms.ts)) | A mesma documentação para ferramentas de IA. |
 | [SELF_HOSTING.md](SELF_HOSTING.md) | Rodar o Corvo na sua própria infraestrutura (Compose, Caddy ou Dokploy), em inglês. |
 | [deploy/README.md](deploy/README.md) | Arquivos Docker e a calculadora de tributos. |
-| [docs/openapi](docs/openapi) | O contrato da API pública (`openapi.json`, também em `https://corvo.tech/openapi.json`), a tabela de rotas e o changelog para quem mantém os SDKs. |
+| [docs/openapi](docs/openapi) | O contrato da API pública (`openapi.json`), a tabela de rotas e o changelog para quem mantém os SDKs. |
 | [docs/integrations](docs/integrations) | [Como criar um conector](docs/integrations/new-connector.md) (em inglês) e o [desenho](docs/integrations/architecture.md) das integrações de vendas e pagamentos. |
 | [docs/architecture.md](docs/architecture.md) | Como funciona por dentro: outbox, ledger de créditos, transações, status e filas, com diagramas. |
 | [docs/fiscal](docs/fiscal) | Regras fiscais, exemplos, limitações, observabilidade e runbooks, incluindo NF-e e NFC-e. |

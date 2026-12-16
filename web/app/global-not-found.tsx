@@ -7,7 +7,6 @@ import "./globals.css";
 export const metadata = {
   ...rootMetadata,
   title: "Page not found",
-  robots: { index: false, follow: true },
 };
 
 export default function NotFound() {
@@ -16,15 +15,9 @@ export default function NotFound() {
       <body className="min-h-full flex flex-col">
     <div className="min-h-screen bg-bg text-text font-sans flex flex-col">
       {/* Nav */}
-      <nav className="border-b border-border-soft px-6 sm:px-10 py-4 flex items-center justify-between">
-        <Link href="/pt">
+      <nav className="border-b border-border-soft px-6 sm:px-10 py-4">
+        <Link href="/">
           <CorvoWordmark size={16} variant="green" />
-        </Link>
-        <Link
-          href="/pt"
-          className="text-sm text-text-3 hover:text-text transition-colors"
-        >
-          Back to home
         </Link>
       </nav>
 
@@ -73,40 +66,15 @@ export default function NotFound() {
           </p>
 
           {/* Actions */}
-          <div className="flex items-center gap-3">
-            <Link
-              href="/pt"
-              className="inline-flex items-center justify-center bg-[#ededec] text-[#0a0a0a] px-5 py-2.5 rounded-[8px] text-[14px] font-medium transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90 hover:scale-[1.02] active:scale-[0.98]"
-            >
-              Go home
-            </Link>
-            <Link
-              href="/app"
-              className="inline-flex items-center justify-center border border-border-strong px-5 py-2.5 rounded-[8px] text-[14px] text-[#d4d4d4] transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:bg-white/[0.04] hover:scale-[1.02] active:scale-[0.98]"
-            >
-              Open dashboard
-            </Link>
-          </div>
+          <Link
+            href="/"
+            className="inline-flex items-center justify-center bg-[#ededec] text-[#0a0a0a] px-5 py-2.5 rounded-[8px] text-[14px] font-medium transition-opacity hover:opacity-90"
+          >
+            Go to the app
+          </Link>
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-border-soft px-6 sm:px-10 py-5">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <span className="font-mono text-xs text-text-4">
-            www.corvo.tech
-          </span>
-          <div className="flex items-center gap-1 font-mono text-xs text-text-4">
-            <Link href="/pt/status" className="hover:text-text-2 transition-colors">Status</Link>
-            <span>·</span>
-            <Link href="/pt/docs" className="hover:text-text-2 transition-colors">API</Link>
-            <span>·</span>
-            <Link href="/pt/security" className="hover:text-text-2 transition-colors">Security</Link>
-            <span>·</span>
-            <Link href="/pt/terms" className="hover:text-text-2 transition-colors">Terms</Link>
-          </div>
-        </div>
-      </footer>
     </div>
       </body>
     </html>

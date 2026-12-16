@@ -2,19 +2,10 @@ import { withPostHogConfig } from "@posthog/nextjs-config";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
-if (process.env.NODE_ENV === "production" && !process.env.NEXT_PUBLIC_META_PIXEL_ID) {
-  console.warn(
-    "NEXT_PUBLIC_META_PIXEL_ID is empty: Meta Pixel will be disabled. Set it as a build variable before building (Docker: --build-arg NEXT_PUBLIC_META_PIXEL_ID=... or compose build.args); runtime environment variables cannot update the browser bundle.",
-  );
-}
-
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 /** Private screens must never be indexed, even when linked from elsewhere. */
 const noIndex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
-
-/** Static marketing pages: browsers revalidate, the CDN keeps them for an hour. */
-const publicCache = [{ key: "Cache-Control", value: "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400" }];
 
 const staticAssetCache = [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }];
 
@@ -28,24 +19,14 @@ const nextConfig: NextConfig = {
   // The proxy collapses trailing slashes onto the final URL (for example /docs/ → /pt/docs).
   // Next's own 308 to the slash-less path would run first and add a hop.
   skipTrailingSlashRedirect: true,
-  async redirects() {
-    // /api-docs is outside the proxy matcher (it starts with "api"), so the redirect lives here.
-    // Both forms in one hop: with skipTrailingSlashRedirect, /api-docs/ is not normalized first.
-    return [
-      { source: "/api-docs", destination: "/pt/api-docs", statusCode: 301 },
-      { source: "/api-docs/", destination: "/pt/api-docs", statusCode: 301 },
-    ];
-  },
   async headers() {
     return [
       // Images and logos in /public: the browser keeps them for 30 days instead of 4 hours.
-      { source: "/:dir(dash|integrations|logos|brand)/:file*", headers: staticAssetCache },
+      { source: "/:dir(integrations)/:file*", headers: staticAssetCache },
       { source: "/app/:path*", headers: noIndex },
       { source: "/login", headers: noIndex },
       { source: "/mcp/:path*", headers: noIndex },
-      // Marketing pages and docs are static: let the CDN cache them.
-      { source: "/:locale(en|pt)", headers: publicCache },
-      { source: "/:locale(en|pt)/:path*", headers: publicCache },
+      { source: "/:locale(en|pt)/docs/:path*", headers: noIndex },
     ];
   },
 };

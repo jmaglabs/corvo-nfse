@@ -4,7 +4,6 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PlanPicker } from "@/components/pricing/plan-picker";
 import { PLANS } from "@/lib/plans-catalog";
-import { paidPlanOffers } from "@/lib/pricing-jsonld";
 import pt from "@/messages/pt.json";
 import en from "@/messages/en.json";
 
@@ -151,17 +150,5 @@ describe("plan picker", () => {
       expect(document.body.textContent).not.toMatch(/excedente|extra invoice|overage/i);
       cleanup();
     }
-  });
-});
-
-describe("pricing JSON-LD", () => {
-  it.each(["pt", "en"] as const)("%s: one Offer per plan with its monthly price and quota", (locale) => {
-    const offers = paidPlanOffers(locale);
-    expect(offers).toHaveLength(PLANS.length);
-    offers.forEach((offer, i) => {
-      expect(offer.price).toBe((PLANS[i].monthlyCents / 100).toFixed(2));
-      expect(offer.description).toContain(new Intl.NumberFormat(locale === "pt" ? "pt-BR" : "en-US").format(PLANS[i].credits));
-      expect(JSON.stringify(offer)).not.toMatch(/excedente|extra invoice/);
-    });
   });
 });

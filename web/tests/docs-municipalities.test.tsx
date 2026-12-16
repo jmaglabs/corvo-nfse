@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { MunicipalitiesSearch } from "@/components/docs/municipalities-search";
 import data from "@/lib/docs/data/nfse-municipios.json";
 import { getDocsTree } from "@/lib/docs/registry";
-import { sectionToMarkdown } from "@/lib/docs/to-markdown";
 import type { DocBlock, DocsLocale, MunicipalitiesBlock } from "@/lib/docs/types";
 import { summaryByState, type MunicipalityData } from "@/lib/nfse-municipalities";
 
@@ -42,11 +41,6 @@ describe("the docs page of municipalities", () => {
     }
   });
 
-  it("goes to the markdown export as a short note and the table by state, not 5,571 rows", () => {
-    const markdown = sectionToMarkdown(page("en"), 2);
-    expect(markdown).toContain(searchBlock("en").labels.markdown);
-    expect(markdown.split("\n").length).toBeLessThan(80);
-  });
 });
 
 describe("the search on the page", () => {

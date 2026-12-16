@@ -99,9 +99,9 @@ jobs:
       - name: OpenAPI contract is up to date
         run: |
           yarn openapi:generate
-          if ! git diff --quiet -- ../docs/openapi ../web/public/openapi.json; then
-            echo "::error::The public OpenAPI is out of date. Run 'yarn openapi:generate' in api/ and commit docs/openapi and web/public/openapi.json."
-            git --no-pager diff --stat -- ../docs/openapi ../web/public/openapi.json
+          if ! git diff --quiet -- ../docs/openapi; then
+            echo "::error::The public OpenAPI is out of date. Run 'yarn openapi:generate' in api/ and commit docs/openapi."
+            git --no-pager diff --stat -- ../docs/openapi
             exit 1
           fi
 

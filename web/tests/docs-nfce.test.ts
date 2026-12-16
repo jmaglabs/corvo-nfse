@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { NFE_SLUGS } from "@/lib/docs/slugs";
 import { getDocsTree } from "@/lib/docs/registry";
 import type { DocBlock, DocsLocale, DocSection } from "@/lib/docs/types";
-import { buildLlmsFull } from "@/lib/llms";
 
 const allText = (blocks: DocBlock[]): string =>
   blocks
@@ -98,11 +97,6 @@ describe("NFC-e docs", () => {
 
   it.each(["en", "pt"] as const)("%s: the NF-e overview points to the NFC-e page", (locale) => {
     expect(allText(page(locale, "nfe").blocks)).toContain("NFC-e");
-  });
-
-  it("is in the llms-full export in both languages", () => {
-    expect(buildLlmsFull("en")).toContain("NFC-e: consumer sale");
-    expect(buildLlmsFull("pt")).toContain("NFC-e: venda ao consumidor");
   });
 });
 

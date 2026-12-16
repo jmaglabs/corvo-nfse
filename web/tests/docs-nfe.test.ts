@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { NFE_SLUGS } from "@/lib/docs/slugs";
 import { getDocsTree } from "@/lib/docs/registry";
 import type { DocBlock, DocsLocale, DocSection } from "@/lib/docs/types";
-import { buildLlmsFull } from "@/lib/llms";
 
 const allText = (blocks: DocBlock[]): string =>
   blocks
@@ -69,10 +68,5 @@ describe("NF-e docs", () => {
     const text = allText(page(locale, "mcp").blocks);
     for (const tool of ["nfe_validate", "nfe_repeat", "nfe_correct", "nfe_inutilize", "nfe_number_gaps", "nfe_settings_get", "nfe_settings_update"]) expect(text, tool).toContain(tool);
     expect(text).toContain('type: "all"');
-  });
-
-  it("is in the llms-full export in both languages", () => {
-    expect(buildLlmsFull("en")).toContain("NF-e: validate, issue and follow");
-    expect(buildLlmsFull("pt")).toContain("NF-e: validar, emitir e acompanhar");
   });
 });

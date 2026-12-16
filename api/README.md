@@ -65,7 +65,7 @@ Run inside `api/`, or use the equivalent root commands:
 | `yarn test:e2e` | End-to-end suites against a local test database. |
 | `yarn test:fiscal:integration` | Fiscal integration suite. |
 | `yarn migration:show` / `run` / `revert` / `create` | Manage database migrations. |
-| `yarn openapi:generate` | Regenerate the public OpenAPI (`docs/openapi`, `web/public/openapi.json`). CI fails when it is out of date. |
+| `yarn openapi:generate` | Regenerate the public OpenAPI (`docs/openapi`). CI fails when it is out of date. |
 | `yarn test:api-key` | Smoke-test an API key against a running API. |
 | `yarn stripe:provision` | Create the Stripe products and prices. |
 
