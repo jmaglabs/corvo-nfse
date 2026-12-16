@@ -223,8 +223,6 @@ export class UpdateCompanyDto {
   @IsOptional()
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
   openingDate?: string | null;
-  @IsOptional()
-  @ValidateNested()
   @ApiPropertyOptional({
     description:
       'The company issues service invoices (NFS-e). At least one of issuesNfse and issuesNfe must stay true.',
@@ -238,6 +236,8 @@ export class UpdateCompanyDto {
   @IsOptional()
   @IsBoolean()
   issuesNfe?: boolean;
+  @IsOptional()
+  @ValidateNested()
   @Type(() => AddressDto)
   address?: AddressDto | null; // null = clear address
   @ApiPropertyOptional({
