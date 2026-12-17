@@ -2,17 +2,17 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import NewInvoicePage from "@/app/(dashboard)/app/invoices/new/page";
+import NewInvoicePage from "@/app/(dashboard)/app/companies/[id]/invoices/new/page";
 import { ForeignTradeFields } from "@/components/dashboard/foreign-trade-fields";
 import { buildForeignTrade, emptyForeignTrade, foreignTradeErrors } from "@/lib/foreign-trade";
 import messages from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({ create: vi.fn(), calculate: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), useParams: () => ({ id: "c1" }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ fiscalEnvironment: "test" }) }));
 vi.mock("@/lib/api", async (original) => ({
   ...(await original<typeof import("@/lib/api")>()),
-  companies: { list: async () => ({ items: [{ id: "c1", taxId: "11222333000181", legalName: "Acme Ltda", environment: "test", status: "ready", municipalityCode: "3550308", defaultServiceCode: "010101" }], hasMore: false, nextCursor: null }) },
+  companies: { get: async () => ({ id: "c1", taxId: "11222333000181", legalName: "Acme Ltda", environment: "test", status: "ready", municipalityCode: "3550308", defaultServiceCode: "010101" }), list: async () => ({ items: [{ id: "c1", taxId: "11222333000181", legalName: "Acme Ltda", environment: "test", status: "ready", municipalityCode: "3550308", defaultServiceCode: "010101" }], hasMore: false, nextCursor: null }) },
   invoices: { create: mocks.create, calculate: mocks.calculate },
 }));
 

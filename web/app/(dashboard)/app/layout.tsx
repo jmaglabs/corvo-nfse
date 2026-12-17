@@ -12,12 +12,20 @@ import { canOpenPath, parentSection, permissionForPath } from "@/lib/route-permi
 import { Topbar } from "@/components/dashboard/topbar";
 import { CorvoLogo } from "@/components/ui/corvo-logo";
 import { PortalStatusBanner } from "@/components/dashboard/portal-status-banner";
+import { CompanyScopeProvider, useCompanyScope } from "@/lib/company-context";
+import { parseCompanyPath } from "@/lib/company-scope";
+import { CompanyBar, CompanyMissing } from "@/components/dashboard/company-bar";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  return <CompanyScopeProvider pathname={pathname}><DashboardShell pathname={pathname}>{children}</DashboardShell></CompanyScopeProvider>;
+}
+
+function DashboardShell({ pathname, children }: { pathname: string; children: React.ReactNode }) {
   const router = useRouter();
   const t = useTranslations();
   const { isAuthenticated, isLoading, status, refreshSession, tenantId, can, fiscalEnvironment } = useAuth();
+  const scope = useCompanyScope();
 
   // The drawer is tied to the path it was opened on, so navigating closes it
   // without needing an effect.
@@ -50,9 +58,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     "/app/admin/audit": `${t("Admin.title")} / ${t("Admin.audit.title")}`,
   };
   // A page inside a section (a company, a note) shows the section it belongs to: the longest known prefix.
-  const section = parentSection(pathname, Object.keys(pathToPage));
+  // Inside a company the page is named like its old, company-less twin (`/app/companies/ID/invoices` is "Notas de serviço").
+  const scoped = parseCompanyPath(pathname);
+  const lookup = scoped ? (scoped.rest === "" || scoped.rest === "/settings" ? "" : `/app${scoped.rest}`) : pathname;
+  const section = scoped && !lookup ? undefined : parentSection(lookup, Object.keys(pathToPage));
   const page =
-    pathToPage[pathname] ??
+    (scoped && scoped.rest === "" ? t("Sidebar.company.overview") : scoped && scoped.rest === "/settings" ? t("Sidebar.company.settings") : undefined) ??
+    pathToPage[lookup] ??
     (section ? pathToPage[section] : undefined) ??
     (/^\/app\/admin\/users\/[^/]+$/.test(pathname) ? `${t("Admin.title")} / ${t("Admin.detail.title")}` : t("Dashboard.overview"));
 
@@ -66,9 +78,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   useEffect(() => {
     const onEnvironmentChange = () => {
       const path = window.location.pathname;
-      if (/^\/app\/companies\/[^/]+$/.test(path)) router.replace("/app/companies");
-      else if (/^\/app\/invoices\/(?!new$)[^/]+$/.test(path)) router.replace("/app/invoices");
-      else if (/^\/app\/nfe\/(?!new$|number-gaps$)[^/]+$/.test(path)) router.replace("/app/nfe");
+      // Every page of a company belongs to one fiscal environment: in the other one the company does not exist.
+      if (parseCompanyPath(path)) router.replace("/app/companies");
     };
     window.addEventListener("fiscal-environment-change", onEnvironmentChange);
     return () => window.removeEventListener("fiscal-environment-change", onEnvironmentChange);
@@ -136,7 +147,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         >
           <div className="mx-auto w-full max-w-[1120px] px-4 py-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-8 lg:px-8 lg:py-10">
             {can("nfse.invoices.view") && <PortalStatusBanner environment={`${tenantId}:${fiscalEnvironment}`} />}
-            <div key={`${tenantId}:${fiscalEnvironment}:${permission ?? "overview"}`}>{canOpenPath(pathname, can) ? children : <NoAccess />}</div>
+            {scope.status !== "none" && <CompanyBar scope={scope} />}
+            <div key={`${tenantId}:${fiscalEnvironment}:${permission ?? "overview"}`}>{!canOpenPath(pathname, can) ? <NoAccess /> : scope.status === "missing" ? <CompanyMissing /> : children}</div>
           </div>
         </main>
       </div>

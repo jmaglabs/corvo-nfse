@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import CompanyDetailPage from "@/app/(dashboard)/app/companies/[id]/page";
+import CompanyDetailPage from "@/app/(dashboard)/app/companies/[id]/settings/page";
 import messages from "@/messages/en.json";
 
 const state = vi.hoisted(() => ({ permissions: new Set<string>(), company: {} as Record<string, unknown>, ie: null as string | null }));

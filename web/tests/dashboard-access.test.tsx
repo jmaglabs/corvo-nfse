@@ -45,7 +45,7 @@ describe("menu by role", () => {
 
   it("shows an admin everything", () => {
     expect(renderMenu("admin")).toEqual(expect.arrayContaining([
-      "/app/companies", "/app/invoices", "/app/integrations", "/app/webhooks", "/app/api-keys", "/app/agents", "/app/billing", "/app/members", "/app/settings",
+      "/app/companies", "/app/integrations", "/app/webhooks", "/app/api-keys", "/app/agents", "/app/billing", "/app/members", "/app/settings",
     ]));
   });
 
@@ -57,7 +57,7 @@ describe("menu by role", () => {
 
   it("shows billing only what it can use", () => {
     const links = renderMenu("billing");
-    expect(links).toEqual(expect.arrayContaining(["/app/companies", "/app/invoices", "/app/webhooks", "/app/billing"]));
+    expect(links).toEqual(expect.arrayContaining(["/app/companies", "/app/webhooks", "/app/billing"]));
     expect(links).not.toContain("/app/api-keys");
     expect(links).not.toContain("/app/integrations");
     expect(links).not.toContain("/app/members");

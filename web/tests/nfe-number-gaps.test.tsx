@@ -2,15 +2,16 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import NfeNumberGapsPage from "@/app/(dashboard)/app/nfe/number-gaps/page";
+import NfeNumberGapsPage from "@/app/(dashboard)/app/companies/[id]/nfe/number-gaps/page";
 import messages from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({ gaps: vi.fn(), requests: vi.fn(), inutilize: vi.fn(), permissions: new Set<string>() }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ id: "c1" }) }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ can: (permission: string) => mocks.permissions.has(permission) }) }));
 vi.mock("@/lib/api", async (original) => ({
   ...(await original<typeof import("@/lib/api")>()),
-  companies: { list: async () => ({ items: [{ id: "c1", legalName: "Acme Ltda", tradeName: "Acme" }], hasMore: false, nextCursor: null }) },
+  companies: { get: async () => ({ id: "c1", legalName: "Acme Ltda", tradeName: "Acme" }), list: async () => ({ items: [{ id: "c1", legalName: "Acme Ltda", tradeName: "Acme" }], hasMore: false, nextCursor: null }) },
 }));
 vi.mock("@/lib/nfe", async (original) => ({ ...(await original<typeof import("@/lib/nfe")>()), listNumberGaps: mocks.gaps, listInutilizations: mocks.requests, createInutilization: mocks.inutilize }));
 

@@ -22,6 +22,8 @@ import type { InvoiceOverview, OverviewPeriod } from "@/lib/api";
 import { useBillingEnabled } from "@/lib/deployment-config-context";
 import { AlertTriangle } from "lucide-react";
 import { useInvoiceErrorText } from "@/lib/use-api-error";
+import { invoiceHref } from "@/lib/invoice-href";
+import { CompanyShortcuts } from "@/components/dashboard/company-shortcuts";
 
 export default function OverviewPage() {
   const t = useTranslations("Overview");
@@ -123,6 +125,7 @@ export default function OverviewPage() {
       <GettingStartedBanner />
       <OfficeQuestion />
       <SalesWaitingBanner />
+      <CompanyShortcuts />
 
       {error && (
         <div role="alert" className="banner banner-danger dash-in">
@@ -142,7 +145,7 @@ export default function OverviewPage() {
         <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-[12px] border border-warn/30 bg-surface">
           {rejectedRecent.map((invoice) => (
             <li key={invoice.id}>
-              <Link href={`/app/invoices/${invoice.id}`} className="flex flex-col gap-1 px-4 py-3 transition-colors hover:bg-hover sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+              <Link href={invoiceHref(invoice)} className="flex flex-col gap-1 px-4 py-3 transition-colors hover:bg-hover sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="text-[14px] text-text">{t("attention.rejected")} · {invoice.customerName || invoice.serviceDescription}</span>
                   {invoice.lastErrorMessage && <span className="truncate text-[13px] text-text-3">{invoiceError(invoice.lastErrorCode, invoice.lastErrorMessage)}</span>}

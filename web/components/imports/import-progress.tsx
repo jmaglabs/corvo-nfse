@@ -11,13 +11,14 @@ import { useBillingEnabled } from "@/lib/deployment-config-context";
 import { saveBlob } from "@/lib/download";
 import { percentDone } from "@/lib/imports";
 import type { ImportJob } from "@/lib/types";
+import { companyInvoicesHref } from "@/lib/company-scope";
 import { useCountUp } from "@/lib/use-count-up";
 import { ImportLiveStatus } from "./import-live-status";
 
 export type ImportLive = { updatedAt: number | null; changedAt: number | null; reconnecting: boolean };
 
 /** Step four: the invoices going out, with the numbers moving while the page is open. */
-export function ImportProgress({ job, onRefresh, onAnother, live }: { job: ImportJob; onRefresh: () => Promise<unknown>; onAnother: () => void; live?: ImportLive }) {
+export function ImportProgress({ job, onRefresh, onAnother, live, companyId }: { job: ImportJob; onRefresh: () => Promise<unknown>; onAnother: () => void; live?: ImportLive; companyId?: string }) {
   const t = useTranslations("Imports");
   const locale = useLocale();
   const toast = useToast();
@@ -133,7 +134,7 @@ export function ImportProgress({ job, onRefresh, onAnother, live }: { job: Impor
       )}
 
       <div className="flex flex-wrap gap-2.5">
-        {job.status === "done" && <Link href="/app/invoices" className="btn btn-secondary">{t("progress.seeNotes")}</Link>}
+        {job.status === "done" && <Link href={companyId ? companyInvoicesHref(companyId) : "/app/invoices"} className="btn btn-secondary">{t("progress.seeNotes")}</Link>}
         {counters.failed > 0 && <Button variant="secondary" onClick={downloadErrors}><Download size={15} aria-hidden />{t("progress.downloadErrors")}</Button>}
         {job.status === "done" && <Button variant="ghost" onClick={onAnother}>{t("progress.another")}</Button>}
       </div>

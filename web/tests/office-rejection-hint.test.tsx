@@ -13,6 +13,6 @@ describe("ProxyRejectionHint", () => {
     render(<NextIntlClientProvider locale="pt" messages={messages}><ProxyRejectionHint companyId="c1" /></NextIntlClientProvider>);
     expect(screen.getByText("Nota recusada por falta de procuração")).toBeTruthy();
     expect(screen.getByText(/Portal de Serviços da Receita/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Ver o certificado da empresa" }).getAttribute("href")).toBe("/app/companies/c1#certificado-escritorio");
+    expect(screen.getByRole("link", { name: "Ver o certificado da empresa" }).getAttribute("href")).toBe("/app/companies/c1/settings#certificado-escritorio");
   });
 });

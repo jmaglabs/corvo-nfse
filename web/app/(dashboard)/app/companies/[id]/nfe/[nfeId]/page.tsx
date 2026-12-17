@@ -9,6 +9,8 @@ import { useAuth } from "@/lib/auth";
 import { errorCodeKey } from "@/lib/api-errors";
 import { saveBlob } from "@/lib/download";
 import { discardNfe, getNfe, isNfePending, listNfeEvents, nfeActions, nfeFile, syncNfe, type NfeDocument, type NfeTimelineEntry } from "@/lib/nfe";
+import { companyNfeHref } from "@/lib/company-scope";
+import { OtherCompanyNote } from "@/components/dashboard/company-bar";
 import { useApiErrorText } from "@/lib/use-api-error";
 import { NfeCancelDialog } from "@/components/nfe/nfe-cancel-dialog";
 import { ResendEmailDialog } from "@/components/invoices/resend-email-dialog";
@@ -24,7 +26,7 @@ import { PageHeader } from "@/components/ui/page-header";
 const pollMs = (nfe: NfeDocument) => (nfe.status === "reconciliation_required" ? 30000 : 5000);
 
 export default function NfeDetailPage() {
-  const { id } = useParams<{ id: string }>();
+  const { id: companyId, nfeId: id } = useParams<{ id: string; nfeId: string }>();
   const t = useTranslations("Nfe.detail");
   const tn = useTranslations("Nfe");
   const te = useTranslations("ApiErrors");
@@ -91,6 +93,8 @@ export default function NfeDetailPage() {
 
   if (!nfe || nfe.id !== id) return error ? <div className="flex flex-col gap-4"><p role="alert">{error}</p><Button onClick={() => setRevision((value) => value + 1)}>{t("refresh")}</Button></div> : <DetailSkeleton label={t("loading")} />;
 
+  if (nfe.companyId !== companyId) return <OtherCompanyNote href={companyNfeHref(nfe.companyId, `/${nfe.id}`)} />;
+
   const actions = nfeActions(nfe, can);
   const consumerNote = nfe.type === "nfce";
   const date = (value: string | null) => (value ? new Date(value).toLocaleString(locale === "pt" ? "pt-BR" : "en-US") : "—");
@@ -107,8 +111,8 @@ export default function NfeDetailPage() {
         actions={
           <>
             {actions.sync && <Button loading={busy} onClick={() => void run(() => syncNfe(id), t("syncDone"))}>{t("sync")}</Button>}
-            {actions.resubmit && <Link href={`/app/nfe/new?resubmit=${nfe.id}`} className="btn btn-accent">{t("resubmit")}</Link>}
-            {actions.copy && <Link href={`/app/nfe/new?from=${nfe.id}`} className="btn btn-secondary">{t("copy")}</Link>}
+            {actions.resubmit && <Link href={companyNfeHref(companyId, `/new?resubmit=${nfe.id}`)} className="btn btn-accent">{t("resubmit")}</Link>}
+            {actions.copy && <Link href={companyNfeHref(companyId, `/new?from=${nfe.id}`)} className="btn btn-secondary">{t("copy")}</Link>}
             {actions.resendEmail && <Button onClick={() => setEmailOpen(true)}>{t("resendEmail")}</Button>}
             {actions.discard && <Button variant="danger" onClick={() => setDiscardOpen(true)}>{t("discard")}</Button>}
             {actions.correct && <Button onClick={() => setCorrectOpen(true)}>{t("correct")}</Button>}

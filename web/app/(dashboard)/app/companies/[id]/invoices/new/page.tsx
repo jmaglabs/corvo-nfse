@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState, useRef } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { companyInvoicesHref, companySettingsHref } from "@/lib/company-scope";
 import { useLocale, useTranslations } from "next-intl";
 import { AlertTriangle, FlaskConical, ShieldAlert } from "lucide-react";
 import posthog from "posthog-js";
@@ -81,6 +82,8 @@ export default function NewInvoicePage() {
   const locale = useLocale();
   const router = useRouter();
   const { fiscalEnvironment } = useAuth();
+  // The company is the one in the address: the form issues for it and cannot be pointed at another.
+  const { id: scopeId } = useParams<{ id: string }>();
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(true);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -183,12 +186,12 @@ export default function NewInvoicePage() {
   useEffect(() => {
     let cancelled = false;
     companiesApi
-      .list({ limit: 100 })
-      .then((data) => {
+      .get(scopeId)
+      .then((only) => {
         if (cancelled) return;
-        const list = data.items;
+        const list = [only];
         setCompanies(list);
-        setNextCursor(data.hasMore ? data.nextCursor : null);
+        setNextCursor(null);
         // Coming back to the form (e.g. after leaving to fix something) restores what was typed; a copy (?from=) starts fresh.
         const draft = new URLSearchParams(window.location.search).get("from") ? null : readInvoiceDraft(list.map((item) => item.id));
         if (draft) {
@@ -205,7 +208,7 @@ export default function NewInvoicePage() {
     return () => {
       cancelled = true;
     };
-  }, [t, fiscalEnvironment]);
+  }, [t, fiscalEnvironment, scopeId]);
 
   // Keeps the draft while the person works, so leaving and coming back loses nothing.
   useEffect(() => {
@@ -359,7 +362,7 @@ export default function NewInvoicePage() {
       }
       clearInvoiceDraft();
       rememberNbs(form.companyId, serviceCode, nbsCode);
-      router.push(`/app/invoices/${created.id}`);
+      router.push(companyInvoicesHref(form.companyId, `/${created.id}`));
     } catch (err: unknown) {
       if (err instanceof ApiError && [0, 409, 502, 503].includes(err.status)) setUncertain(true);
       const { _form, ...perField } = mapIssues(err, { "customer.taxId": "customerTaxId", "customer.name": "customerName", "customer.email": "customerEmail", "customer.address": "city", "customer.address.city": "city", "customer.address.state": "state", "customer.foreign": "foreignTaxId", "customer.foreign.taxId": "foreignTaxId", "customer.foreign.noTaxIdReason": "foreignTaxId", "customer.foreign.country": "country", "customer.foreign.postalCode": "postalCode", "customer.foreign.city": "foreignCity", "customer.foreign.region": "region", "customer.foreign.street": "street", "customer.foreign.number": "number", "customer.foreign.district": "district", "customer.foreign.complement": "complement", ...Object.fromEntries(Object.keys(emptyForeignTrade()).map((key) => [`service.foreignTrade.${key}`, `ft.${key}`])), "service.code": "serviceCode", "service.fiscal.nbsCode": "nbsCode", "service.municipalityCode": "municipalityCode", "service.description": "serviceDescription", amount: "amount", deduction: "deduction", purchaseOrder: "purchaseOrder", notes: "notes", competenceDate: "competenceDate", companyId: "companyId", companyTaxId: "companyId", "company.municipalityCode": "companyId" }, (code) => (te.has(code) ? te(code) : te("invalid")));
@@ -445,7 +448,7 @@ export default function NewInvoicePage() {
           <div className="dash-in dash-in-1 flex flex-col gap-3">
               <Field label={t("fields.company")} error={fieldErrors.companyId || undefined} required>
                 {(c) => (
-                  <Select {...c} value={form.companyId} onChange={(event) => { setForm((previous) => ({ ...previous, companyId: event.target.value, serviceCode: "", municipalityCode: "", nbsCode: "" })); setNbsEdited(false); setFieldErrors({}); }} disabled={loading} required>
+                  <Select {...c} value={form.companyId} onChange={() => undefined} disabled required>
                     {loading && <option value="">{t("fields.loadingCompanies")}</option>}
                     {!loading && companies.length === 0 && <option value="">{t("fields.noCompanies")}</option>}
                     {companies.map((item) => (
@@ -456,7 +459,7 @@ export default function NewInvoicePage() {
                   </Select>
                 )}
               </Field>
-            {company && (company.status === "blocked" || (isLive && company.status !== "ready") || !/^\d{7}$/.test(company.municipalityCode ?? "")) && <p className="banner banner-warn">{t("fields.companyNotReady")} <Link href={`/app/companies/${company.id}`} className="underline">{t("fields.configureCompany")}</Link>{fixes.length > 0 && <> <Button variant="ghost" onClick={() => setFixOpen(true)}>{t("fix.fixHere")}</Button></>}</p>}
+            {company && (company.status === "blocked" || (isLive && company.status !== "ready") || !/^\d{7}$/.test(company.municipalityCode ?? "")) && <p className="banner banner-warn">{t("fields.companyNotReady")} <Link href={companySettingsHref(company.id)} className="underline">{t("fields.configureCompany")}</Link>{fixes.length > 0 && <> <Button variant="ghost" onClick={() => setFixOpen(true)}>{t("fix.fixHere")}</Button></>}</p>}
             {company && fixOpen && <FixCompanyDialog company={company} fixes={fixes} open={fixOpen} onClose={() => setFixOpen(false)} onFixed={(updated) => { setCompanies((previous) => previous.map((item) => (item.id === updated.id ? updated : item))); setCertError(false); setError(null); setFixOnCompany(false); setFixOpen(false); }} />}
             {nextCursor && <Button variant="ghost" onClick={loadMoreCompanies} loading={loadingMore}>{t("fields.loadMoreCompanies")}</Button>}
           </div>
@@ -675,11 +678,11 @@ export default function NewInvoicePage() {
             </div>
           </details>
 
-          {uncertain && <div className="banner banner-warn flex-col"><p>{t("fields.uncertain")}</p><Button onClick={() => router.push("/app/invoices")}>{t("fields.checkInvoices")}</Button></div>}
+          {uncertain && <div className="banner banner-warn flex-col"><p>{t("fields.uncertain")}</p><Button onClick={() => router.push(companyInvoicesHref(scopeId))}>{t("fields.checkInvoices")}</Button></div>}
           {error && (
             <div role="alert" className="banner banner-danger">
               <AlertTriangle size={16} aria-hidden className="mt-0.5 flex-none" />
-              <span>{error}{fixOnCompany && form.companyId && <> <Link href={`/app/companies/${form.companyId}`} className="underline">{t("fields.openCompany")}</Link></>}{certError && company && fixes.length > 0 && <> <Button variant="ghost" onClick={() => setFixOpen(true)}>{t("fix.fixHere")}</Button></>}</span>
+              <span>{error}{fixOnCompany && form.companyId && <> <Link href={companySettingsHref(form.companyId)} className="underline">{t("fields.openCompany")}</Link></>}{certError && company && fixes.length > 0 && <> <Button variant="ghost" onClick={() => setFixOpen(true)}>{t("fix.fixHere")}</Button></>}</span>
             </div>
           )}
         </form>

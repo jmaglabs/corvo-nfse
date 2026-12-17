@@ -11,7 +11,7 @@ const invoice = {
 
 describe("invoice copy", () => {
   it("builds the new-invoice link with an encoded source id", () => {
-    expect(copyInvoiceHref("inv/1")).toBe("/app/invoices/new?from=inv%2F1");
+    expect(copyInvoiceHref("company", "inv/1")).toBe("/app/companies/company/invoices/new?from=inv%2F1");
   });
   it("copies customer, service and amount, but uses today as competence and drops the reference", () => {
     expect(invoiceToFormValues(invoice, "2026-10-18")).toEqual({

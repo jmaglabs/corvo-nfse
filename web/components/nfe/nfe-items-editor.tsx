@@ -8,6 +8,7 @@ import { emptyItem, itemTotal, ITEM_EXTRAS, maskNcm, type ItemExtra, type NfeIte
 import { NFE_CSOSNS } from "@/lib/nfe";
 import { maskCurrency } from "@/lib/masks";
 import Link from "next/link";
+import { companyHref } from "@/lib/company-scope";
 import { toItemFields, useProducts, type SavedProduct } from "@/lib/nfe-products";
 import { useApiErrorText } from "@/lib/use-api-error";
 import { ProductPicker } from "@/components/nfe/product-picker";
@@ -114,7 +115,7 @@ export function NfeItemsEditor({ companyId, items, onChange, errors, defaultCsos
       })}
       <div className="flex flex-wrap items-center gap-4">
         <Button variant="secondary" onClick={() => add()}><Plus size={14} aria-hidden />{t("add")}</Button>
-        <Link href="/app/products" className="text-[13px] text-text-3 underline">{t("manageProducts")}</Link>
+        <Link href={companyId ? companyHref(companyId, "/products") : "/app/products"} className="text-[13px] text-text-3 underline">{t("manageProducts")}</Link>
       </div>
     </div>
   );

@@ -76,7 +76,39 @@
     "description": "Veja o que foi emitido, o que está na fila e quanto do plano você já usou.",
     "alt": "Painel da Corvo mostrando as notas emitidas, o status e o consumo do plano"
   },
+  "CompanyHome": {
+    "loadFailed": "Não foi possível carregar a empresa.",
+    "issueNfse": "Emitir NFS-e",
+    "issueNfe": "Emitir NF-e",
+    "settings": "Configurações",
+    "blocked": "Esta empresa está bloqueada e não pode emitir notas.",
+    "pendingSetup": "Falta terminar a configuração desta empresa: {items}.",
+    "pendingGeneric": "alguns dados",
+    "finishSetup": "Abrir configurações",
+    "recentNfse": "Últimas notas de serviço (NFS-e)",
+    "recentNfe": "Últimas notas de produto (NF-e)",
+    "seeAll": "Ver todas",
+    "noNfse": "Nenhuma NFS-e emitida por esta empresa ainda.",
+    "noNfe": "Nenhuma NF-e emitida por esta empresa ainda.",
+    "nothingToShow": "Seu acesso não inclui notas desta empresa."
+  },
   "Sidebar": {
+    "company": {
+      "label": "EMPRESA",
+      "switch": "Trocar de empresa",
+      "overview": "Visão geral da empresa",
+      "settings": "Configurações da empresa",
+      "backToAccount": "Voltar para a conta",
+      "loading": "Carregando empresa…",
+      "missingTitle": "Empresa não encontrada",
+      "missingHint": "Ela pode ter sido removida ou estar no outro ambiente (teste ou produção).",
+      "pick": "Escolher uma empresa",
+      "redirectFailed": "Não foi possível abrir essa nota. Escolha a empresa para continuar.",
+      "opening": "Abrindo a empresa…",
+      "otherCompanyTitle": "Esta nota é de outra empresa",
+      "otherCompanyHint": "Por segurança, cada empresa só mostra as próprias notas. Abra a nota na empresa que a emitiu.",
+      "otherCompanyOpen": "Abrir na empresa certa"
+    },
     "nav": {
       "overview": "Visão geral",
       "connections": "Conexões",
@@ -140,6 +172,14 @@
     }
   },
   "Overview": {
+    "companies": {
+      "title": "Suas empresas",
+      "manage": "Gerenciar empresas",
+      "seeAll": "Ver todas as empresas",
+      "enter": "Entrar em {name}",
+      "nfse": "Notas de serviço",
+      "nfe": "Notas de produto"
+    },
     "title": "Visão geral",
     "last7days": "Últimos 7 dias",
     "last30days": "Últimos 30 dias",
@@ -1074,6 +1114,7 @@
     "cta": "Ver documentação"
   },
   "Companies": {
+    "pickBanner": "Escolha a empresa para continuar. Cada empresa tem o próprio ambiente, com suas notas e emissão separadas.",
     "title": "Empresas",
     "subtitle": "Gerencie as empresas emissoras de NFS-e.",
     "add": "Nova empresa",
