@@ -6,6 +6,7 @@ There are no tagged releases yet: the maintained version is the current code on 
 ## Unreleased
 
 ### Changed
+- **Cartão do número da nota (DPS) mais organizado.** O número e a série ficam lado a lado, cada um num bloco com o próprio botão embaixo; o resumo da próxima nota ganhou destaque e a conferência com o governo ficou separada por uma linha. Só o visual mudou.
 - **Página da empresa em blocos.** A página agora separa o conteúdo em seções com título: **Dados da empresa**, **Configuração fiscal**, **Certificado digital**, **Emissão e numeração**, **Contabilidade** e **Zona de perigo**. O topo ficou só com **Editar empresa**; o botão **Excluir empresa** foi para a zona de perigo, no fim da página, longe do botão de editar.
 - **Botão da documentação em Chaves de API.** A página ganhou o botão **Ver documentação da API**, ao lado de **Criar chave**, que abre o manual da API da própria instalação.
 - **Tipos de nota por empresa.** O cadastro pergunta se a empresa emite NFS-e e NF-e/NFC-e, e a página e a edição mostram só os campos do que ela emite. Dá para marcar depois o que ficou de fora. Empresas já cadastradas sem dados de NF-e preenchidos passam a ficar só com NFS-e (dá para ligar a NF-e em **Editar**); as que têm esses dados continuam com os dois. Na API: `issuesNfse` e `issuesNfe` (padrão `true`; pelo menos um), e a alíquota do Simples só é exigida de quem emite NFS-e.
