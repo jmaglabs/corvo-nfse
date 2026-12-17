@@ -1814,6 +1814,7 @@
     "environment": "Ambiente",
     "edit": "Editar empresa",
     "delete": "Excluir empresa",
+    "tabsLabel": "Seções da empresa",
     "sections": {
       "data": "Dados da empresa",
       "fiscal": "Configuração fiscal",
