@@ -3,6 +3,7 @@ import type { ProductFavorite, ProductFavoriteInput, CustomerPatch, ServiceFavor
 import type { AuditActorFilter, AuditEvent } from "./audit";
 import type { NfeCreateInput } from "./nfe";
 import type { MeiLimit } from "./mei-limit";
+import type { ExternalImport } from "./external-import";
 export type { ApiKey, ApiKeyCreated, WebhookEndpoint, WebhookDelivery, WebhookEvent, DeliveryStats } from "./types";
 
 // Dashboard credentials are always the browser's HttpOnly cookie.
@@ -207,6 +208,11 @@ export const companies = {
   /** The MEI annual limit; `applicable: false` for a company that is not MEI. */
   meiLimit: async (id: string, year?: number, signal?: AbortSignal) => unwrap(await request<Envelope<MeiLimit>>(`/companies/${idPath(id)}/mei-limit${query(year ? { year } : {})}`, { signal })),
   setMeiManualRevenue: async (id: string, year: number, amount: number) => unwrap(await request<Envelope<MeiLimit>>(`/companies/${idPath(id)}/mei-limit/manual-revenue`, json({ year, amount }, "PUT"))),
+
+  /** Notes issued outside Corvo, read from the national portal. */
+  externalImport: async (id: string, signal?: AbortSignal) => unwrap(await request<Envelope<ExternalImport>>(`/companies/${idPath(id)}/external-import`, { signal })),
+  setExternalImport: async (id: string, input: { enabled: boolean; from?: string }) => unwrap(await request<Envelope<ExternalImport>>(`/companies/${idPath(id)}/external-import`, json(input, "PUT"))),
+  syncExternalImport: async (id: string) => unwrap(await request<Envelope<ExternalImport>>(`/companies/${idPath(id)}/external-import/sync`, json({}))),
   dpsSequence: async (id: string, signal?: AbortSignal) => unwrap(await request<Envelope<DpsSequence>>(`/companies/${idPath(id)}/dps-sequence`, { signal })),
   checkDpsNumbering: async (id: string) => unwrap(await request<Envelope<DpsNumberingCheck>>(`/companies/${idPath(id)}/dps-sequence/check`, json({}))),
   confirmDpsNumbering: async (id: string, lastNumber?: number) => unwrap(await request<Envelope<DpsSequence>>(`/companies/${idPath(id)}/dps-sequence/confirm`, json(lastNumber === undefined ? {} : { lastNumber }))),

@@ -20,6 +20,7 @@ import { PlanController } from '@/modules/plans/http/plan.controller';
 import { BillingModule } from '@/modules/billing/billing.module';
 import { CompanyModule } from '@/modules/company/company.module';
 import { MeiLimitModule } from '@/modules/mei-limit/mei-limit.module';
+import { ExternalImportModule } from '@/modules/portal-sync/external-import.module';
 import { ServiceFavoritesModule } from '@/modules/service-favorites/service-favorites.module';
 import { CertificateModule } from '@/modules/certificate/certificate.module';
 import { InvoiceModule } from '@/modules/invoice/invoice.module';
@@ -68,6 +69,7 @@ import { SentryModule } from '@/infra/observability/sentry.module';
     BillingModule,
     CompanyModule,
     MeiLimitModule,
+    ExternalImportModule,
     ServiceFavoritesModule,
     CertificateModule,
     InvoiceModule,

@@ -4,6 +4,7 @@ import { InvoiceModule } from '@/modules/invoice/invoice.module';
 import { MeiLimitModule } from '@/modules/mei-limit/mei-limit.module';
 import { IPortalSyncRepository } from './domain/portal-sync.repository';
 import { TypeOrmPortalSyncRepository } from './infra/typeorm-portal-sync.repository';
+import { ExternalNoteImporter } from './application/external-note-importer';
 import { PortalEventProcessor } from './application/portal-event.processor';
 import { PortalSyncService } from './application/portal-sync.service';
 
@@ -12,6 +13,7 @@ import { PortalSyncService } from './application/portal-sync.service';
   imports: [InvoiceModule, CertificateModule, MeiLimitModule],
   providers: [
     { provide: IPortalSyncRepository, useClass: TypeOrmPortalSyncRepository },
+    ExternalNoteImporter,
     PortalEventProcessor,
     PortalSyncService,
   ],

@@ -1,7 +1,7 @@
 import type { Invoice } from "@/lib/types";
 
 /** Where a note came from. Same rules as the API filter: read from the keys Corvo writes itself. */
-export const INVOICE_ORIGINS = ["dashboard", "api", "integration", "schedule", "import"] as const;
+export const INVOICE_ORIGINS = ["dashboard", "api", "integration", "schedule", "import", "external"] as const;
 export type InvoiceOriginKind = (typeof INVOICE_ORIGINS)[number];
 
 export interface InvoiceOrigin {
@@ -27,6 +27,7 @@ export function invoiceOrigin(invoice: Pick<Invoice, "idempotencyKey" | "externa
   }
   if (key.startsWith("schedule:")) return { kind: "schedule" };
   if (key.startsWith("import:")) return { kind: "import" };
+  if (key.startsWith("external:")) return { kind: "external" };
   if (invoice.externalId?.startsWith("dashboard-")) return { kind: "dashboard" };
   return { kind: "api" };
 }

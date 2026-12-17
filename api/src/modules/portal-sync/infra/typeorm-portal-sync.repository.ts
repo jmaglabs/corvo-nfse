@@ -3,6 +3,9 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { runWithTenant } from '@/infra/persistence/typeorm/tenant-context.storage';
 import { CompanyOrmEntity } from '@/modules/company/infra/company.orm-entity';
+import { InvoiceOrmEntity } from '@/modules/invoice/infra/invoice.orm-entity';
+import { ORIGIN_KEY_PREFIX } from '@/modules/invoice/domain/invoice-origin';
+import { CANCEL_EVENT_TYPES } from '../application/portal-event';
 import { CertificateOrmEntity } from '@/modules/certificate/infra/certificate.orm-entity';
 import type { ExecutionEnvironment } from '@/shared/domain/execution-environment';
 import {
@@ -70,6 +73,9 @@ export class TypeOrmPortalSyncRepository extends IPortalSyncRepository {
           nextRunAt: row.nextRunAt,
           idleRuns: row.idleRuns,
           failures: row.failures,
+          lastRunAt: row.lastRunAt,
+          lastError: row.lastError,
+          externalImportFrom: row.externalImportFrom,
         }
       : null;
   }
@@ -199,5 +205,109 @@ export class TypeOrmPortalSyncRepository extends IPortalSyncRepository {
         })
         .execute(),
     );
+  }
+
+  async companyTaxId(
+    tenantId: string,
+    companyId: string,
+  ): Promise<string | null> {
+    const row = await runWithTenant(tenantId, () =>
+      this.database
+        .getRepository(CompanyOrmEntity)
+        .findOne({ where: { id: companyId, tenantId }, select: ['taxId'] }),
+    );
+    return row?.taxId ?? null;
+  }
+
+  async setExternalImport(
+    tenantId: string,
+    target: SyncTarget,
+    from: string | null,
+    now: Date,
+  ): Promise<void> {
+    await this.createCursor(tenantId, target, now);
+    await this.updateCursor(tenantId, target, {
+      externalImportFrom: from,
+      ...(from ? { nextRunAt: now, idleRuns: 0, failures: 0 } : {}),
+    });
+    if (!from) return;
+    // Notes already stored (and marked as done) while the import was off are read again, oldest first.
+    await runWithTenant(tenantId, () =>
+      this.documents()
+        .createQueryBuilder()
+        .update()
+        .set({ processedAt: null, attempts: 0, lastError: null })
+        .where(
+          'tenant_id = :tenantId AND company_id = :companyId AND environment = :environment',
+          { tenantId, ...target },
+        )
+        .andWhere(
+          `generated_at >= (CAST(:from AS date)::timestamp AT TIME ZONE 'America/Sao_Paulo')`,
+          { from },
+        )
+        .andWhere(
+          `(document_type = 'NFSE' OR (document_type = 'EVENTO' AND event_type IN (:...cancelTypes)))`,
+          { cancelTypes: CANCEL_EVENT_TYPES },
+        )
+        .execute(),
+    );
+  }
+
+  async requestRun(
+    tenantId: string,
+    target: SyncTarget,
+    now: Date,
+  ): Promise<void> {
+    await this.createCursor(tenantId, target, now);
+    await this.updateCursor(tenantId, target, { nextRunAt: now });
+  }
+
+  async externalImportCounts(
+    tenantId: string,
+    target: SyncTarget,
+    maxAttempts: number,
+  ): Promise<{ imported: number; pending: number }> {
+    return runWithTenant(tenantId, async () => {
+      const imported = await this.database
+        .getRepository(InvoiceOrmEntity)
+        .createQueryBuilder('invoice')
+        .where(
+          'invoice.tenant_id = :tenantId AND invoice.company_id = :companyId AND invoice.environment = :environment',
+          { tenantId, ...target },
+        )
+        .andWhere(`invoice.idempotency_key LIKE :prefix`, {
+          prefix: `${ORIGIN_KEY_PREFIX.external}%`,
+        })
+        .getCount();
+      const pending = await this.documents()
+        .createQueryBuilder('doc')
+        .where(
+          'doc.tenant_id = :tenantId AND doc.company_id = :companyId AND doc.environment = :environment',
+          { tenantId, ...target },
+        )
+        .andWhere('doc.processed_at IS NULL AND doc.attempts < :maxAttempts', {
+          maxAttempts,
+        })
+        .getCount();
+      return { imported, pending };
+    });
+  }
+
+  async hasInvoiceOfDps(
+    tenantId: string,
+    target: SyncTarget,
+    dpsId: string,
+  ): Promise<boolean> {
+    const count = await runWithTenant(tenantId, () =>
+      this.database.getRepository(InvoiceOrmEntity).count({
+        where: {
+          tenantId,
+          companyId: target.companyId,
+          environment: target.environment,
+          dpsId,
+        },
+      }),
+    );
+    return count > 0;
   }
 }

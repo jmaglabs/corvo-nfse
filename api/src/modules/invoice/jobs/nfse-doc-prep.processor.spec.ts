@@ -242,6 +242,24 @@ describe('NfseDocPrepProcessor', () => {
       );
     });
 
+    it('prepares the documents of a note imported from outside Corvo without announcing them by webhook', async () => {
+      (fakeInvoiceRepo.findByIdAndTenantId as jest.Mock).mockResolvedValue({
+        ...buildInvoice(),
+        toSnapshot: () => ({
+          idempotencyKey: 'external:2111300220057475300010',
+        }),
+      });
+      (fakeInvoiceRepo.markDocumentsReady as jest.Mock).mockResolvedValue(true);
+
+      await processor.process(makeJob());
+
+      expect(fakeInvoiceRepo.markDocumentsReady).toHaveBeenCalledTimes(1);
+      expect(
+        fakeWebhookConfigRepo.findByTenantIdAndEvent,
+      ).not.toHaveBeenCalled();
+      expect(fakeOutboxService.enqueue).not.toHaveBeenCalled();
+    });
+
     it('emits nfse.invoice.documents_ready webhook when markDocumentsReady returns true', async () => {
       (fakeInvoiceRepo.findByIdAndTenantId as jest.Mock).mockResolvedValue(
         buildInvoice({ emailSnapshot: { send: true } }),

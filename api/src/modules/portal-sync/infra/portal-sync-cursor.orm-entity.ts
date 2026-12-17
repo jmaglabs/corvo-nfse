@@ -41,6 +41,8 @@ export class PortalSyncCursorOrmEntity {
   @Column({ type: 'integer', default: 0 }) declare failures: number;
   @Column({ name: 'last_error', type: 'text', nullable: true })
   declare lastError: string | null;
+  @Column({ name: 'external_import_from', type: 'date', nullable: true })
+  declare externalImportFrom: string | null;
   @Column({ name: 'created_at', type: 'timestamptz', default: () => 'now()' })
   declare createdAt: Date;
   @Column({ name: 'updated_at', type: 'timestamptz', default: () => 'now()' })
