@@ -7,7 +7,7 @@ import CompanyDetailPage from "@/app/(dashboard)/app/companies/[id]/page";
 import messages from "@/messages/en.json";
 
 const state = vi.hoisted(() => ({ permissions: new Set<string>(), company: {} as Record<string, unknown>, ie: null as string | null }));
-vi.mock("next/navigation", () => ({ useParams: () => ({ id: "c1" }), useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ id: "c1" }), useRouter: () => ({ replace: vi.fn(), push: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ can: (permission: string) => state.permissions.has(permission), fiscalEnvironment: "test" }) }));
 vi.mock("@/lib/api", async (original) => ({
   ...(await original<typeof import("@/lib/api")>()),

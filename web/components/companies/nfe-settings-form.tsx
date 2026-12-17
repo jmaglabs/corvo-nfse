@@ -120,7 +120,7 @@ export function NfeSettingsForm({ companyId, state: uf = "", canManage, nfce = f
           <div className="flex flex-col gap-1.5" data-testid="nfe-regime">
             <span className="field-label">{t("crt")}</span>
             {regime ? <p className="field text-text-2">{t(regime === "mei" ? "crt4" : "crt1")}</p> : <p role="status" className="banner banner-warn">{t("crtUnsupported")}</p>}
-            <p className="field-hint">{t("crtFollows")} <Link href={`/app/companies/${companyId}#fiscal`} className="underline">{t("crtEdit")}</Link></p>
+            <p className="field-hint">{t("crtFollows")} <Link href={`/app/companies/${companyId}?tab=fiscal#fiscal`} className="underline">{t("crtEdit")}</Link></p>
           </div>
         } />
         <div className="flex flex-col justify-end gap-2 sm:col-span-2">

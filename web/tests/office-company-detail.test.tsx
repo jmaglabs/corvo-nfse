@@ -6,7 +6,7 @@ import CompanyDetailPage from "@/app/(dashboard)/app/companies/[id]/page";
 import messages from "@/messages/pt.json";
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), certs: vi.fn(), settings: vi.fn(), office: vi.fn(), deleteCert: vi.fn(), manage: true, noCertView: false }));
-vi.mock("next/navigation", () => ({ useParams: () => ({ id: "c1" }), useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ id: "c1" }), useRouter: () => ({ replace: vi.fn(), push: vi.fn() }), useSearchParams: () => new URLSearchParams(window.location.search) }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ can: (permission: string) => permission !== "nfe.documents.view" && !(mocks.noCertView && permission.startsWith("nfse.certificates")) }) }));
 vi.mock("@/lib/api", async (original) => ({
@@ -38,10 +38,12 @@ beforeEach(() => {
   mocks.settings.mockResolvedValue({ proxyMode: true, proxyModeAvailable: true, defaultDpsSeries: null, effectiveDefaultDpsSeries: "2" });
   mocks.office.mockResolvedValue([office]);
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); window.history.replaceState(null, "", "/"); });
+const openCertificateTab = () => window.history.replaceState(null, "", "/?tab=certificate");
 
 describe("Company page in the office mode", () => {
   it("calls the shared certificate a detach, not a revoke", async () => {
+    openCertificateTab();
     renderPage();
     const detach = await screen.findByRole("button", { name: "Desvincular" });
     expect(screen.queryByRole("button", { name: "Revogar" })).toBeNull();
@@ -55,6 +57,7 @@ describe("Company page in the office mode", () => {
   it("keeps Revogar for the company's own certificate", async () => {
     mocks.get.mockResolvedValue({ ...company, certificateId: null });
     mocks.certs.mockResolvedValue({ items: [{ ...shared, id: "own-1", purpose: "company", companyId: "c1" }], hasMore: false, nextCursor: null });
+    openCertificateTab();
     renderPage();
     await screen.findByRole("button", { name: "Revogar" });
     expect(screen.queryByRole("button", { name: "Desvincular" })).toBeNull();

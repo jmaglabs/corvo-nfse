@@ -1814,6 +1814,7 @@
     "environment": "Environment",
     "edit": "Edit company",
     "delete": "Delete company",
+    "tabsLabel": "Company sections",
     "sections": {
       "data": "Company details",
       "fiscal": "Tax setup",
