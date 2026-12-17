@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { companies } from "@/lib/api";
 import { mapIssues } from "@/lib/api-errors";
@@ -66,26 +66,33 @@ export function CompanyServiceProfileForm({ company, profile, date, onSaved, onC
       setError(apiError(cause, t("saveFailure")));
     } finally { busy.current = false; setSaving(false); }
   }
-  return <form onSubmit={submit} className="flex flex-col gap-5 border-t border-border pt-5" aria-label={t("servicesTitle")} aria-busy={saving}>
-    <p className="fiscal-notice">{t("classificationHint")}</p>
-    <fieldset disabled={saving} className="grid gap-4 sm:grid-cols-2">
+  const group = (key: string, children: ReactNode) => <fieldset disabled={saving} className="rounded-[10px] border border-border-soft bg-bg p-4"><legend className="eyebrow px-1">{t(`groups.${key}`)}</legend><div className="mt-2 grid gap-4 sm:grid-cols-2">{children}</div></fieldset>;
+  return <form onSubmit={submit} className="flex flex-col gap-4" aria-label={t("servicesTitle")} aria-busy={saving}>
+    <p className="banner banner-info">{t("classificationHint")}</p>
+    {group("identification", <>
       {field("name", { required: true, maxLength: 120 })}
       <Field label={t("serviceCode")} required error={issues.serviceCode}>{props => <ServiceCodeCombobox {...props} value={code} onChange={setCode} />}</Field>
-      {field("effectiveFrom", { required: true, type: "date" })}{field("effectiveUntil", { type: "date" })}
-      <Field label={t("operationNature")}>{props => <Select {...props} value={operationNature} onChange={event => setOperationNature(event.target.value as CompanyServiceTaxProfile["operationNature"])}>{(["SERVICE", "GOODS", "MIXED", "PARTNER_SALON"] as const).map(value => <option key={value} value={value}>{t(`operations.${value}`)}</option>)}</Select>}</Field>
       {field("municipalServiceCode", { maxLength: 20 })}
-      {field("nbsCode", { maxLength: 9, inputMode: "numeric" })}{field("cst", { maxLength: 3, inputMode: "numeric" })}
-      {field("classCode", { maxLength: 6, inputMode: "numeric" })}{field("operationIndicator", { maxLength: 6, inputMode: "numeric" })}
+      {field("nbsCode", { maxLength: 9, inputMode: "numeric" })}
+    </>)}
+    {group("operation", <>
+      <Field label={t("operationNature")}>{props => <Select {...props} value={operationNature} onChange={event => setOperationNature(event.target.value as CompanyServiceTaxProfile["operationNature"])}>{(["SERVICE", "GOODS", "MIXED", "PARTNER_SALON"] as const).map(value => <option key={value} value={value}>{t(`operations.${value}`)}</option>)}</Select>}</Field>
+      {field("incidenceMunicipalityCode", { maxLength: 7, inputMode: "numeric" })}
+      <div className="sm:col-span-2"><Field label={t("regimeApplicability")} hint={t("allRegimes")}>{props => <Select {...props} className="min-h-28" multiple value={regimes} onChange={event => setRegimes(Array.from(event.target.selectedOptions, option => option.value as CompanyServiceTaxProfile["regimeApplicability"][number]))}>{FISCAL_REGIMES.map(value => <option key={value} value={value}>{t(`regimes.${value}`)}</option>)}</Select>}</Field></div>
+    </>)}
+    {group("taxation", <>
       <Field label={t("issTaxation")} error={issues.issTaxation}>{props => <Select {...props} value={issTaxation ?? ""} onChange={event => setIssTaxation((event.target.value || null) as CompanyServiceTaxProfile["issTaxation"])}><option value="">{t("missing")}</option>{(["NORMAL", "FIXED", "EXEMPT"] as const).map(value => <option key={value} value={value}>{t(`iss.${value}`)}</option>)}</Select>}</Field>
       {field("issRate", { maxLength: 10, inputMode: "decimal" })}
-      {field("incidenceMunicipalityCode", { maxLength: 7, inputMode: "numeric" })}
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={issWithholding} onChange={event => setIssWithholding(event.target.checked)} />{t("issWithholdingDefault")}</label>
+      <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={issWithholding} onChange={event => setIssWithholding(event.target.checked)} />{t("issWithholdingDefault")}</label>
+      {field("cst", { maxLength: 3, inputMode: "numeric" })}{field("classCode", { maxLength: 6, inputMode: "numeric" })}{field("operationIndicator", { maxLength: 6, inputMode: "numeric" })}
+    </>)}
+    {group("withholdings", <>
       <Field label={t("withholdingPolicy")} error={issues.withholdingPolicy}>{props => <Select {...props} value={withholdingPolicy} onChange={event => setWithholdingPolicy(event.target.value as CompanyServiceTaxProfile["withholdingPolicy"])}>{(["UNKNOWN", "NONE_CONFIRMED", "CONFIGURED"] as const).map(value => <option key={value} value={value}>{t(`withholding.${value}`)}</option>)}</Select>}</Field>
       {withholdingPolicy === "CONFIGURED" && <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-3"><legend className="mb-3 text-sm">{t("withholdingRates")}</legend>{RATE_KEYS.map(key => <Field key={key} label={`${key.toUpperCase()} (%)`} error={issues[`withholdingRates.${key}`]}>{props => <input {...props} inputMode="decimal" maxLength={10} value={rates[key] ?? ""} onChange={event => setRates(previous => ({ ...previous, [key]: event.target.value }))} />}</Field>)}</fieldset>}
-      <Field label={t("regimeApplicability")} hint={t("allRegimes")}>{props => <Select {...props} className="min-h-28" multiple value={regimes} onChange={event => setRegimes(Array.from(event.target.selectedOptions, option => option.value as CompanyServiceTaxProfile["regimeApplicability"][number]))}>{FISCAL_REGIMES.map(value => <option key={value} value={value}>{t(`regimes.${value}`)}</option>)}</Select>}</Field>
-    </fieldset>
-    <details><summary className="cursor-pointer py-2 text-sm underline">{t("advanced")}</summary><fieldset disabled={saving} className="mt-3 grid gap-4 sm:grid-cols-2">{field("classificationSource", { maxLength: 30 })}{field("catalogVersion", { maxLength: 40 })}</fieldset></details>
-    {error && <p role="alert" className="fiscal-notice">{error}</p>}
-    <div className="flex flex-wrap justify-end gap-3"><Button disabled={saving} onClick={onCancel}>{t("cancel")}</Button><Button type="submit" variant="accent" loading={saving}>{t("saveService")}</Button></div>
+    </>)}
+    {group("servicePeriod", <>{field("effectiveFrom", { required: true, type: "date" })}{field("effectiveUntil", { type: "date" })}</>)}
+    <details><summary className="cursor-pointer py-1 text-[13px] text-text-3 underline underline-offset-2 hover:text-text">{t("advanced")}</summary><fieldset disabled={saving} className="mt-3 grid gap-4 rounded-[10px] border border-border-soft bg-bg p-4 sm:grid-cols-2">{field("classificationSource", { maxLength: 30 })}{field("catalogVersion", { maxLength: 40 })}</fieldset></details>
+    {error && <p role="alert" className="banner banner-danger">{error}</p>}
+    <div className="flex flex-wrap justify-end gap-3 border-t border-border-soft pt-4"><Button variant="secondary" disabled={saving} onClick={onCancel}>{t("cancel")}</Button><Button type="submit" variant="accent" loading={saving}>{t("saveService")}</Button></div>
   </form>;
 }
