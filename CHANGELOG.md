@@ -14,6 +14,7 @@ There are no tagged releases yet: the maintained version is the current code on 
 - **Tipos de nota por empresa.** O cadastro pergunta se a empresa emite NFS-e e NF-e/NFC-e, e a página e a edição mostram só os campos do que ela emite. Dá para marcar depois o que ficou de fora. Empresas já cadastradas sem dados de NF-e preenchidos passam a ficar só com NFS-e (dá para ligar a NF-e em **Editar**); as que têm esses dados continuam com os dois. Na API: `issuesNfse` e `issuesNfe` (padrão `true`; pelo menos um), e a alíquota do Simples só é exigida de quem emite NFS-e.
 
 ### Fixed
+- **Leitura de notas do portal nacional voltou a funcionar.** Desde 01/11/2026 o portal recusa a consulta sem o CNPJ de quem consulta, e a Corvo só enviava esse CNPJ para certificados de escritório. Agora também envia o CNPJ da empresa quando ela usa o próprio certificado A1. Isso corrige o erro "A última leitura deu erro" no cartão **Notas emitidas por fora**.
 - **Série da DPS editável na página da empresa.** O cartão "Número da nota (DPS)" ganhou o campo **Série (DPS)**. A série só muda antes da primeira nota da empresa no ambiente (depois, a API recusa com `DPS_SERIES_LOCKED`) e a nova série começa no nº 1. No modo escritório continua o cartão de série que já existia.
 - **Endereço da API na tela.** Chaves de API, Agentes de IA e o manual (`/docs`) mostram o endereço da própria instalação (`PUBLIC_API_URL` do `.env`), e não mais `api.corvo.tech`.
 

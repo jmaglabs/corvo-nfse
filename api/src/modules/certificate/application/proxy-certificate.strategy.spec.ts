@@ -135,7 +135,7 @@ describe('OwnCertificateStrategy (regression: mode 1 unchanged)', () => {
     ['cnpj', ecnpj],
     ['cpf', ecpf],
   ] as const)(
-    'with an e-%s certificate always signs as the company and has no portal query tax id',
+    'with an e-%s certificate always signs as the company and queries the portal as the company',
     (_k, holder) => {
       for (const use of [
         'nfse.issue',
@@ -157,8 +157,8 @@ describe('OwnCertificateStrategy (regression: mode 1 unchanged)', () => {
           source: 'own',
           holder,
           eventAuthor: { cnpj: COMPANY_TAX_ID },
+          portalQueryCnpj: COMPANY_TAX_ID,
         });
-        expect(resolved.portalQueryCnpj).toBeUndefined();
       }
     },
   );
