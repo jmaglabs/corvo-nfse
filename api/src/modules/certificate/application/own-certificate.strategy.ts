@@ -7,7 +7,11 @@ import type {
   ResolvedCertificate,
 } from '../domain/resolved-certificate';
 
-/** The company's own certificate: it signs as the company and queries the portal as itself. */
+/**
+ * The company's own certificate: it signs as the company and queries the portal as itself.
+ * The portal needs the queried tax id spelled out even then: without `cnpjConsulta` it rejects
+ * the read with no error detail.
+ */
 @Injectable()
 export class OwnCertificateStrategy implements CertificateStrategy {
   resolve(
@@ -23,6 +27,7 @@ export class OwnCertificateStrategy implements CertificateStrategy {
       source: 'own',
       holder: cert.holder,
       eventAuthor: { cnpj: company.taxId },
+      portalQueryCnpj: company.taxId,
     };
   }
 }
