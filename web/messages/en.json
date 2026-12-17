@@ -628,6 +628,7 @@
     "title": "API keys",
     "subtitle": "The key is shown once. Store it in an environment variable.",
     "createKey": "Create key",
+    "viewDocs": "API documentation",
     "loading": "Loading API keys...",
     "noKeys": "No API keys yet. Create one to get started.",
     "authentication": "Authentication",
