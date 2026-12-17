@@ -628,6 +628,7 @@
     "title": "Chaves de API",
     "subtitle": "A chave é exibida apenas uma vez. Armazene em uma variável de ambiente.",
     "createKey": "Criar chave",
+    "viewDocs": "Ver documentação da API",
     "loading": "Carregando chaves de API...",
     "noKeys": "Nenhuma chave de API ainda. Crie uma para começar.",
     "authentication": "Autenticação",
