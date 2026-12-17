@@ -2562,6 +2562,17 @@
     "continueLater": "Você pode concluir depois pela página da empresa. A emissão em produção exige perfil fiscal aprovado e classificações de serviços aplicáveis.",
     "registration": "Cadastro",
     "registrationHint": "A situação cadastral e o certificado são separados da aprovação fiscal.",
+    "groups": {
+      "profileRegime": "Enquadramento",
+      "period": "Vigência",
+      "ibs": "IBS/CBS",
+      "approval": "Aprovação",
+      "identification": "Identificação do serviço",
+      "operation": "Operação",
+      "taxation": "Tributação",
+      "withholdings": "Retenções",
+      "servicePeriod": "Vigência e origem"
+    },
     "statuses": {
       "unreviewed": "Pendente de revisão",
       "approved": "Aprovado",
