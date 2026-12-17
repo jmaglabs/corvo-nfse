@@ -2,11 +2,12 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import NfeListPage from "@/app/(dashboard)/app/nfe/page";
+import NfeListPage from "@/app/(dashboard)/app/companies/[id]/nfe/page";
 import type { NfeDocument } from "@/lib/nfe";
 import messages from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({ environment: "test" as "test" | "live", nfeProduction: false, list: vi.fn(), permissions: new Set<string>() }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ id: "c1" }) }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ can: (permission: string) => mocks.permissions.has(permission), fiscalEnvironment: mocks.environment, features: { nfeProduction: mocks.nfeProduction } }) }));
 vi.mock("@/lib/api", async (original) => ({
@@ -51,7 +52,7 @@ describe("NF-e list", () => {
   it("lists the notes with number, amount and state, linking each to its page", async () => {
     renderPage();
     const link = (await screen.findAllByRole("link", { name: "Maria da Silva" }))[0];
-    expect(link.getAttribute("href")).toBe("/app/nfe/n1");
+    expect(link.getAttribute("href")).toBe("/app/companies/c1/nfe/n1");
     expect(screen.getAllByText("Authorized").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Rejected").length).toBeGreaterThan(0);
     expect(screen.getAllByText("NCM invalid").length).toBeGreaterThan(0);
@@ -60,8 +61,8 @@ describe("NF-e list", () => {
   it("each row has a Copy link to the form filled from the note; without permission to issue there is none", async () => {
     renderPage();
     const links = await screen.findAllByRole("link", { name: "Copy Maria da Silva" });
-    expect(links[0].getAttribute("href")).toBe("/app/nfe/new?from=n1");
-    expect((await screen.findAllByRole("link", { name: "Copy João" }))[0].getAttribute("href")).toBe("/app/nfe/new?from=n2");
+    expect(links[0].getAttribute("href")).toBe("/app/companies/c1/nfe/new?from=n1");
+    expect((await screen.findAllByRole("link", { name: "Copy João" }))[0].getAttribute("href")).toBe("/app/companies/c1/nfe/new?from=n2");
     cleanup();
     mocks.permissions = new Set(["nfe.documents.view"]);
     renderPage();
@@ -69,22 +70,20 @@ describe("NF-e list", () => {
     expect(screen.queryByRole("link", { name: /^Copy / })).toBeNull();
   });
 
-  it("filters by company and by state on the API, from the first page", async () => {
+  it("always asks for the company of the address and filters by state on the API, from the first page", async () => {
     renderPage();
     await screen.findAllByRole("link", { name: "Maria da Silva" });
-    expect(mocks.list).toHaveBeenLastCalledWith({ limit: 50, cursor: undefined, type: "nfe" }, expect.anything());
+    expect(mocks.list).toHaveBeenLastCalledWith({ limit: 50, cursor: undefined, companyId: "c1", type: "nfe" }, expect.anything());
     fireEvent.change(screen.getByLabelText("Status"), { target: { value: "rejected" } });
-    await waitFor(() => expect(mocks.list).toHaveBeenLastCalledWith({ limit: 50, cursor: undefined, type: "nfe", status: "rejected" }, expect.anything()));
-    await screen.findByRole("option", { name: "Acme" });
-    fireEvent.change(screen.getByLabelText("Company"), { target: { value: "c1" } });
-    await waitFor(() => expect(mocks.list).toHaveBeenLastCalledWith({ limit: 50, cursor: undefined, type: "nfe", companyId: "c1", status: "rejected" }, expect.anything()));
+    await waitFor(() => expect(mocks.list).toHaveBeenLastCalledWith({ limit: 50, cursor: undefined, companyId: "c1", type: "nfe", status: "rejected" }, expect.anything()));
+    expect(screen.queryByLabelText("Company")).toBeNull();
   });
 
   it("loads the next page with the cursor", async () => {
     renderPage();
     await screen.findAllByRole("link", { name: "Maria da Silva" });
     fireEvent.click(screen.getByRole("button", { name: "Load more" }));
-    await waitFor(() => expect(mocks.list).toHaveBeenLastCalledWith({ limit: 50, cursor: "next", type: "nfe" }, undefined));
+    await waitFor(() => expect(mocks.list).toHaveBeenLastCalledWith({ limit: 50, cursor: "next", companyId: "c1", type: "nfe" }, undefined));
   });
 
   it("says plainly that NF-e is in test mode and that Corvo calculates an estimate", async () => {
@@ -97,13 +96,13 @@ describe("NF-e list", () => {
   it("offers 'New NF-e' only to who may issue", async () => {
     renderPage();
     await screen.findAllByRole("link", { name: "Maria da Silva" });
-    expect(screen.getByRole("link", { name: /New NF-e/ }).getAttribute("href")).toBe("/app/nfe/new");
+    expect(screen.getByRole("link", { name: /New NF-e/ }).getAttribute("href")).toBe("/app/companies/c1/nfe/new");
     cleanup();
     mocks.permissions = new Set(["nfe.documents.view"]);
     renderPage();
     await screen.findAllByRole("link", { name: "Maria da Silva" });
     expect(screen.queryByRole("link", { name: /New NF-e/ })).toBeNull();
-    expect(screen.getByRole("link", { name: /Skipped numbers/ }).getAttribute("href")).toBe("/app/nfe/number-gaps");
+    expect(screen.getByRole("link", { name: /Skipped numbers/ }).getAttribute("href")).toBe("/app/companies/c1/nfe/number-gaps");
   });
 
   it("shows an empty state and a load error", async () => {
@@ -122,8 +121,8 @@ describe("NF-e list", () => {
     await screen.findAllByText("Consumer not identified");
     expect(screen.getAllByText("NFC-e").length).toBeGreaterThan(0);
     fireEvent.change(screen.getByLabelText("Model"), { target: { value: "nfce" } });
-    await waitFor(() => expect(mocks.list).toHaveBeenLastCalledWith({ limit: 50, cursor: undefined, type: "nfce" }, expect.anything()));
+    await waitFor(() => expect(mocks.list).toHaveBeenLastCalledWith({ limit: 50, cursor: undefined, companyId: "c1", type: "nfce" }, expect.anything()));
     fireEvent.change(screen.getByLabelText("Model"), { target: { value: "nfe" } });
-    await waitFor(() => expect(mocks.list).toHaveBeenLastCalledWith({ limit: 50, cursor: undefined, type: "nfe" }, expect.anything()));
+    await waitFor(() => expect(mocks.list).toHaveBeenLastCalledWith({ limit: 50, cursor: undefined, companyId: "c1", type: "nfe" }, expect.anything()));
   });
 });

@@ -101,7 +101,7 @@ describe("NfceForm", () => {
     const [input, key] = mocks.create.mock.calls[0];
     expect(input.recipient).toBeUndefined();
     expect(typeof key).toBe("string");
-    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/app/nfe/n9"));
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/app/companies/c1/nfe/n9"));
   });
 
   it("delivery sale without address stops before sending and marks the fields", async () => {

@@ -76,7 +76,39 @@
     "description": "See what was issued, what is in the queue and how much of your plan you have used.",
     "alt": "Corvo dashboard showing issued tax invoices, status and plan consumption"
   },
+  "CompanyHome": {
+    "loadFailed": "Could not load the company.",
+    "issueNfse": "Issue NFS-e",
+    "issueNfe": "Issue NF-e",
+    "settings": "Settings",
+    "blocked": "This company is blocked and cannot issue notes.",
+    "pendingSetup": "This company's setup is not finished: {items}.",
+    "pendingGeneric": "some details",
+    "finishSetup": "Open settings",
+    "recentNfse": "Latest service notes (NFS-e)",
+    "recentNfe": "Latest product notes (NF-e)",
+    "seeAll": "See all",
+    "noNfse": "This company has not issued any NFS-e yet.",
+    "noNfe": "This company has not issued any NF-e yet.",
+    "nothingToShow": "Your access does not include this company's notes."
+  },
   "Sidebar": {
+    "company": {
+      "label": "COMPANY",
+      "switch": "Switch company",
+      "overview": "Company overview",
+      "settings": "Company settings",
+      "backToAccount": "Back to the account",
+      "loading": "Loading company…",
+      "missingTitle": "Company not found",
+      "missingHint": "It may have been removed or be in the other environment (test or production).",
+      "pick": "Choose a company",
+      "redirectFailed": "Could not open that note. Choose the company to continue.",
+      "opening": "Opening the company…",
+      "otherCompanyTitle": "This note belongs to another company",
+      "otherCompanyHint": "For safety, each company only shows its own notes. Open the note in the company that issued it.",
+      "otherCompanyOpen": "Open in the right company"
+    },
     "nav": {
       "overview": "Overview",
       "connections": "Connections",
@@ -140,6 +172,14 @@
     }
   },
   "Overview": {
+    "companies": {
+      "title": "Your companies",
+      "manage": "Manage companies",
+      "seeAll": "See all companies",
+      "enter": "Enter {name}",
+      "nfse": "Service notes",
+      "nfe": "Product notes"
+    },
     "title": "Overview",
     "last7days": "Last 7 days",
     "last30days": "Last 30 days",
@@ -1074,6 +1114,7 @@
     "cta": "View documentation"
   },
   "Companies": {
+    "pickBanner": "Choose the company to continue. Each company has its own environment, with its notes and issuing kept apart.",
     "title": "Companies",
     "subtitle": "Manage your NFS-e issuer companies.",
     "add": "New company",

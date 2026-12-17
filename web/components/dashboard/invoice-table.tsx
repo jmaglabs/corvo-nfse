@@ -130,7 +130,7 @@ export function InvoiceTable({ invoices, emptyText, loading, maxRows, timeAgoT }
       align: "right" as const,
       cell: (inv: Invoice) => inv.type && inv.type !== "nfse" ? null : (
         <Link
-          href={copyInvoiceHref(inv.id)}
+          href={copyInvoiceHref(inv.companyId, inv.id)}
           aria-label={t("copyInvoice", { name: inv.customerName || t("anonymousCustomer") })}
           title={t("copyAction")}
           className="-my-1.5 inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-white/5 hover:text-text"

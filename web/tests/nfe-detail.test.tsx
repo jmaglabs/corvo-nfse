@@ -2,14 +2,14 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import NfeDetailPage from "@/app/(dashboard)/app/nfe/[id]/page";
+import NfeDetailPage from "@/app/(dashboard)/app/companies/[id]/nfe/[nfeId]/page";
 import { ApiError } from "@/lib/api";
 import type { NfeDocument } from "@/lib/nfe";
 import messages from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({ email: vi.fn(), get: vi.fn(), events: vi.fn(), sync: vi.fn(), cancel: vi.fn(), correct: vi.fn(), discard: vi.fn(), file: vi.fn(), save: vi.fn(), permissions: new Set<string>() }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
-vi.mock("next/navigation", () => ({ useParams: () => ({ id: "n1" }) }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ id: "c1", nfeId: "n1" }) }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ can: (permission: string) => mocks.permissions.has(permission) }) }));
 vi.mock("@/lib/api", async (original) => ({ ...(await original<typeof import("@/lib/api")>()), invoices: { email: mocks.email } }));
 vi.mock("@/components/ui/toast", () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
@@ -68,7 +68,7 @@ describe("NF-e detail", () => {
   it("rejected: offers resubmit (to the filled form) and discard, and shows the error with its hint", async () => {
     mocks.get.mockResolvedValue(nfe({ status: "rejected", documentsReady: false, lastError: { type: "validation", code: "ERROR_NCM_INVALID", message: "x", hint: "Check the NCM with your accountant" } }));
     await renderPage();
-    expect(screen.getByRole("link", { name: "Fix and send again" }).getAttribute("href")).toBe("/app/nfe/new?resubmit=n1");
+    expect(screen.getByRole("link", { name: "Fix and send again" }).getAttribute("href")).toBe("/app/companies/c1/nfe/new?resubmit=n1");
     expect(button("Discard")).toBeTruthy();
     expect(button("Cancel note")).toBeNull();
     expect(button("Correction letter")).toBeNull();
@@ -166,7 +166,7 @@ describe("NF-e detail", () => {
 
   it("offers to copy the note, to the form filled from it, only with permission to issue", async () => {
     await renderPage();
-    expect(screen.getByRole("link", { name: "Copy" }).getAttribute("href")).toBe("/app/nfe/new?from=n1");
+    expect(screen.getByRole("link", { name: "Copy" }).getAttribute("href")).toBe("/app/companies/c1/nfe/new?from=n1");
     cleanup();
     mocks.permissions = new Set(["nfe.documents.view"]);
     await renderPage();
@@ -218,7 +218,7 @@ describe("NF-e detail", () => {
     it("a NFC-e can be copied and have its e-mail sent again too", async () => {
       mocks.get.mockResolvedValue(nfe({ type: "nfce", recipient: null }));
       await renderPage();
-      expect(screen.getByRole("link", { name: "Copy" }).getAttribute("href")).toBe("/app/nfe/new?from=n1");
+      expect(screen.getByRole("link", { name: "Copy" }).getAttribute("href")).toBe("/app/companies/c1/nfe/new?from=n1");
       expect(button("Resend e-mail")).toBeTruthy();
     });
 

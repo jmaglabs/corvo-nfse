@@ -2,19 +2,19 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import InvoicesPage from "@/app/(dashboard)/app/invoices/page";
+import InvoicesPage from "@/app/(dashboard)/app/companies/[id]/invoices/page";
 import messages from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({ invoices: vi.fn(), schedules: vi.fn(), companies: vi.fn(), filter: null as string | null }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
-vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(mocks.filter ? { filter: mocks.filter } : {}) }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ id: "c1" }), useSearchParams: () => new URLSearchParams(mocks.filter ? { filter: mocks.filter } : {}) }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ can: () => true, fiscalEnvironment: "live" }) }));
 vi.mock("@/components/ui/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn() }) }));
 vi.mock("@/lib/api", async (original) => ({
   ...(await original<typeof import("@/lib/api")>()),
   invoices: { list: mocks.invoices },
   schedules: { list: mocks.schedules },
-  companies: { list: mocks.companies },
+  companies: { list: mocks.companies, get: async () => ({ id: "c1", legalName: "Acme Ltda", tradeName: "", taxId: "11222333000181" }) },
 }));
 
 const invoice = (id: string, name: string, status: string) => ({ id, customerName: name, amount: 100, status, createdAt: "2026-10-16T12:00:00.000Z", externalId: null });
@@ -40,8 +40,8 @@ describe("notes list filters", () => {
   it("offers the spreadsheet import next to the new note button", async () => {
     renderPage();
     await screen.findAllByText("Padaria Estrela");
-    expect(screen.getByRole("link", { name: /import spreadsheet/i }).getAttribute("href")).toBe("/app/invoices/import");
-    expect(screen.getByRole("link", { name: /new invoice|new note/i }).getAttribute("href")).toBe("/app/invoices/new");
+    expect(screen.getByRole("link", { name: /import spreadsheet/i }).getAttribute("href")).toBe("/app/companies/c1/invoices/import");
+    expect(screen.getByRole("link", { name: /new invoice|new note/i }).getAttribute("href")).toBe("/app/companies/c1/invoices/new");
   });
 
   it("Cancelled shows only the cancelled notes", async () => {

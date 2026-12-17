@@ -1,3 +1,4 @@
+import { companyHref } from "./company-scope";
 import { foreignTradeToForm } from "./foreign-trade";
 import { maskCurrency, maskTaxId } from "./masks";
 import type { Invoice } from "./types";
@@ -11,7 +12,8 @@ export function nationalAddressOf(address: SnapshotAddress | undefined | null): 
   return Object.keys(kept).length > 0 ? kept : null;
 }
 
-export const copyInvoiceHref = (invoiceId: string) => `/app/invoices/new?from=${encodeURIComponent(invoiceId)}`;
+/** A new note of the same company, filled in from an existing one. */
+export const copyInvoiceHref = (companyId: string, invoiceId: string) => companyHref(companyId, `/invoices/new?from=${encodeURIComponent(invoiceId)}`);
 
 /** Form values of an existing invoice, ready to issue again. The reference is left empty so the copy is a new invoice, and the competence is today. */
 export function invoiceToFormValues(invoice: Invoice, today: string) {

@@ -2,17 +2,17 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import ScheduleDetailPage from "@/app/(dashboard)/app/schedules/[id]/page";
+import ScheduleDetailPage from "@/app/(dashboard)/app/companies/[id]/schedules/[scheduleId]/page";
 import type { InvoiceSchedule } from "@/lib/types";
 import messages from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), runs: vi.fn(), pause: vi.fn(), companies: vi.fn(), canIssue: true }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
-vi.mock("next/navigation", () => ({ useParams: () => ({ id: "s1" }) }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ id: "c1", scheduleId: "s1" }) }));
 vi.mock("@/lib/api", async (original) => ({
   ...(await original<typeof import("@/lib/api")>()),
   schedules: { get: mocks.get, runs: mocks.runs, pause: mocks.pause },
-  companies: { list: mocks.companies },
+  companies: { list: mocks.companies, get: async () => ({ id: "c1", legalName: "Acme Ltda", tradeName: "", taxId: "11222333000181" }) },
 }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ can: () => mocks.canIssue }) }));
 vi.mock("@/components/ui/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn() }) }));
@@ -59,7 +59,7 @@ describe("schedule details", () => {
     expect(screen.getAllByText("R$ 50,50").length).toBeGreaterThan(0);
     expect(screen.getByText("Items and price stay as they are today: Corvo does not control stock.")).toBeTruthy();
     expect(screen.getAllByText(/NF-e/).length).toBeGreaterThan(0);
-    expect((await screen.findByText("View note")).closest("a")?.getAttribute("href")).toBe("/app/nfe/inv-1");
+    expect((await screen.findByText("View note")).closest("a")?.getAttribute("href")).toBe("/app/companies/c1/nfe/inv-1");
   });
 
   it("pausing from the details updates the status", async () => {
@@ -82,6 +82,6 @@ describe("schedule details", () => {
     mocks.get.mockRejectedValue(new Error("404"));
     renderPage();
     await screen.findByText("Schedule not found.");
-    expect(screen.getByRole("link", { name: "Back to scheduled" }).getAttribute("href")).toBe("/app/invoices?filter=scheduled");
+    expect(screen.getByRole("link", { name: "Back to scheduled" }).getAttribute("href")).toBe("/app/companies/c1/invoices?filter=scheduled");
   });
 });

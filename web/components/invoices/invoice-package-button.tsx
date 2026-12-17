@@ -14,12 +14,14 @@ import { Select } from "@/components/ui/select";
 const currentMonth = () => { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`; };
 
 /** "Download the month package": a ZIP with the XML and PDF of the month's notes and a summary sheet for the accountant. */
-export function InvoicePackageButton() {
+export function InvoicePackageButton({ companyId: fixedCompanyId }: { companyId?: string } = {}) {
   const t = useTranslations("InvoicePackage");
   const apiError = useApiErrorText();
   const [open, setOpen] = useState(false);
   const [list, setList] = useState<Company[]>([]);
-  const [companyId, setCompanyId] = useState("");
+  const [chosenCompanyId, setCompanyId] = useState("");
+  // Inside a company the package is always that company's; the choice only exists on pages with no company.
+  const companyId = fixedCompanyId ?? chosenCompanyId;
   const [month, setMonth] = useState(currentMonth);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -27,11 +29,12 @@ export function InvoicePackageButton() {
   useEffect(() => {
     if (!open) return;
     const abort = new AbortController();
-    collectAll((cursor) => companies.list({ cursor, limit: 100 }, abort.signal))
+    const read = fixedCompanyId ? companies.get(fixedCompanyId, abort.signal).then((item) => [item]) : collectAll((cursor) => companies.list({ cursor, limit: 100 }, abort.signal));
+    read
       .then((items) => { if (!abort.signal.aborted) { setList(items); setCompanyId((current) => current || items[0]?.id || ""); } })
       .catch(() => undefined);
     return () => abort.abort();
-  }, [open]);
+  }, [open, fixedCompanyId]);
 
   async function download() {
     const company = list.find((item) => item.id === companyId);
@@ -52,7 +55,7 @@ export function InvoicePackageButton() {
     <Modal open={open} onClose={() => { if (!busy) setOpen(false); }} title={t("title")}>
       <form className="flex flex-col gap-4" onSubmit={(event) => { event.preventDefault(); void download(); }}>
         <p className="text-sm text-text-3">{t("hint")}</p>
-        {list.length > 1 && <Field label={t("company")}>{(control) => <Select {...control} value={companyId} onChange={(event) => setCompanyId(event.target.value)}>{list.map((item) => <option key={item.id} value={item.id}>{item.tradeName || item.legalName}</option>)}</Select>}</Field>}
+        {!fixedCompanyId && list.length > 1 && <Field label={t("company")}>{(control) => <Select {...control} value={companyId} onChange={(event) => setCompanyId(event.target.value)}>{list.map((item) => <option key={item.id} value={item.id}>{item.tradeName || item.legalName}</option>)}</Select>}</Field>}
         <Field label={t("month")}>{(control) => <Input {...control} type="month" required value={month} onChange={(event) => setMonth(event.target.value)} />}</Field>
         {message && <p role="alert" className="text-sm text-danger">{message}</p>}
         <Button type="submit" loading={busy} disabled={!companyId}>{t("download")}</Button>

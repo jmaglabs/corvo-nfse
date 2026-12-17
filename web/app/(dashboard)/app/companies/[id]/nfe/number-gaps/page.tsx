@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { collectAll, companies as companiesApi } from "@/lib/api";
+import { companies as companiesApi } from "@/lib/api";
+import { companyNfeHref } from "@/lib/company-scope";
 import { useAuth } from "@/lib/auth";
 import { createInutilization, JUSTIFICATION_MAX, JUSTIFICATION_MIN, listInutilizations, listNumberGaps, type NfeInutilization, type NfeNumberGap } from "@/lib/nfe";
 import type { Company } from "@/lib/types";
@@ -16,6 +18,7 @@ import { PageHeader } from "@/components/ui/page-header";
 
 /** Skipped NF-e numbers per company and series, and the button to inutilize a range. */
 export default function NfeNumberGapsPage() {
+  const { id: companyId } = useParams<{ id: string }>();
   const t = useTranslations("Nfe.gaps");
   const ts = useTranslations("Nfe.gaps.status");
   const apiError = useApiErrorText();
@@ -32,12 +35,12 @@ export default function NfeNumberGapsPage() {
 
   useEffect(() => {
     const abort = new AbortController();
-    Promise.all([listNumberGaps(undefined, abort.signal), listInutilizations({ limit: 20 }, abort.signal), collectAll((cursor) => companiesApi.list({ cursor, limit: 100 }, abort.signal))])
+    Promise.all([listNumberGaps(companyId, abort.signal), listInutilizations({ limit: 20, companyId }, abort.signal), companiesApi.get(companyId, abort.signal).then((company) => [company])])
       .then(([found, page, rows]) => { if (!abort.signal.aborted) { setGaps(found); setRequests(page.items); setCompanies(rows); setError(null); } })
       .catch((cause) => { if (!abort.signal.aborted) setError(apiError(cause, t("failed"))); });
     return () => abort.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the texts change with the language, not with the data
-  }, [revision]);
+  }, [revision, companyId]);
 
   const name = (id: string) => { const found = companies.find((company) => company.id === id); return found ? (found.tradeName || found.legalName) : id.slice(0, 8); };
   const range = (gap: { start: number; end: number }) => (gap.start === gap.end ? String(gap.start) : `${gap.start} – ${gap.end}`);
@@ -46,7 +49,7 @@ export default function NfeNumberGapsPage() {
 
   return (
     <div className="flex max-w-[900px] flex-col gap-6">
-      <PageHeader title={t("title")} subtitle={t("subtitle")} actions={<Link href="/app/nfe" className="btn btn-secondary">{t("back")}</Link>} />
+      <PageHeader title={t("title")} subtitle={t("subtitle")} actions={<Link href={companyNfeHref(companyId)} className="btn btn-secondary">{t("back")}</Link>} />
       {error && <p role="alert" className="banner banner-danger">{error}</p>}
       {notice && <p role="status" className="banner banner-ok">{notice}</p>}
       <Card className="overflow-hidden">

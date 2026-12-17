@@ -2,14 +2,14 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import NewInvoicePage from "@/app/(dashboard)/app/invoices/new/page";
-import InvoiceDetailPage from "@/app/(dashboard)/app/invoices/[id]/page";
+import NewInvoicePage from "@/app/(dashboard)/app/companies/[id]/invoices/new/page";
+import InvoiceDetailPage from "@/app/(dashboard)/app/companies/[id]/invoices/[invoiceId]/page";
 import type { Company, Invoice } from "@/lib/types";
 import messages from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({ list: vi.fn(), get: vi.fn(), update: vi.fn(), create: vi.fn(), findCustomer: vi.fn(), invoiceGet: vi.fn(), email: vi.fn(), success: vi.fn(), error: vi.fn() }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), back: vi.fn() }), useParams: () => ({ id: "inv-1" }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), back: vi.fn() }), useParams: () => ({ id: "company-1", invoiceId: "inv-1" }) }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ can: () => true, fiscalEnvironment: "test" }) }));
 vi.mock("@/components/ui/toast", () => ({ useToast: () => ({ success: mocks.success, error: mocks.error }) }));
 vi.mock("@/components/dashboard/certificate-upload", () => ({
@@ -38,6 +38,7 @@ const loaded = () => waitFor(() => expect(screen.getByRole("option", { name: com
 beforeEach(() => {
   Object.values(mocks).forEach((mock) => mock.mockReset());
   mocks.list.mockResolvedValue({ items: [company], hasMore: false, nextCursor: null });
+  mocks.get.mockResolvedValue(company);
   mocks.findCustomer.mockResolvedValue(null);
   HTMLElement.prototype.scrollIntoView = vi.fn();
 });
@@ -64,8 +65,7 @@ describe("new invoice: fix without leaving", () => {
   });
 
   it("uploads the certificate in a modal and enables the submit button", async () => {
-    mocks.list.mockResolvedValue({ items: [{ ...company, status: "blocked", setupGaps: ["certificate"] }], hasMore: false, nextCursor: null });
-    mocks.get.mockResolvedValue({ ...company, status: "ready", setupGaps: [] });
+    mocks.get.mockResolvedValueOnce({ ...company, status: "blocked", setupGaps: ["certificate"] }).mockResolvedValue({ ...company, status: "ready", setupGaps: [] });
     renderIn(<NewInvoicePage />); await loaded();
     fill("CPF or CNPJ", "52998224725"); fill("Name /", "Test customer"); fill("Service description", "Software development"); fill("Total amount", "19900");
     fireEvent.click(screen.getByRole("checkbox", { name: new RegExp(messages.Invoices.sendEmail.label) }));
@@ -79,9 +79,8 @@ describe("new invoice: fix without leaving", () => {
   });
 
   it("sets the municipality code in the modal", async () => {
-    mocks.list.mockResolvedValue({ items: [{ ...company, municipalityCode: undefined }], hasMore: false, nextCursor: null });
     mocks.update.mockResolvedValue({});
-    mocks.get.mockResolvedValue(company);
+    mocks.get.mockResolvedValueOnce({ ...company, municipalityCode: undefined }).mockResolvedValue(company);
     renderIn(<NewInvoicePage />); await loaded();
     fireEvent.click(screen.getByRole("button", { name: messages.Invoices.fix.fixHere }));
     fireEvent.change(await screen.findByLabelText(new RegExp(messages.Invoices.fix.municipalityCode)), { target: { value: "3550308" } });
@@ -93,7 +92,7 @@ describe("new invoice: fix without leaving", () => {
 
 describe("invoice detail: resend e-mail", () => {
   const invoice = {
-    id: "inv-1", status: "authorized", amount: 1000, customerName: "Cliente", customerTaxId: "14780306000112", externalId: null,
+    id: "inv-1", companyId: "company-1", status: "authorized", amount: 1000, customerName: "Cliente", customerTaxId: "14780306000112", externalId: null,
     customerSnapshot: { name: "Cliente", email: "cliente@example.com" },
     competenceDate: "2026-10-19T00:00:00.000Z", serviceDescription: "Serviço", serviceSnapshot: { code: "060101", municipalityCode: "3525003" },
     authorizedAt: "2026-10-19T12:00:00.000Z",

@@ -6,7 +6,7 @@ import CompaniesPage from "@/app/(dashboard)/app/companies/page";
 import messages from "@/messages/pt.json";
 
 const mocks = vi.hoisted(() => ({ list: vi.fn(), settings: vi.fn(), certs: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ can: () => true }) }));
 vi.mock("@/lib/api", () => ({ companies: { list: mocks.list, create: vi.fn(), createBatch: vi.fn() }, tenantSettings: { get: mocks.settings }, officeCertificates: { list: mocks.certs, create: vi.fn(), replace: vi.fn(), remove: vi.fn() } }));

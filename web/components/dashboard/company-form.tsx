@@ -21,6 +21,7 @@ import { useApiErrorText } from "@/lib/use-api-error";
 import { Select } from "@/components/ui/select";
 import { NfeFields, NFE_FIELD_DEFAULTS, type NfeFieldValues } from "@/components/companies/nfe-fields";
 import { updateNfeSettings } from "@/lib/nfe";
+import { companySettingsHref } from "@/lib/company-scope";
 
 const posthogConfigured = Boolean(
   process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST,
@@ -318,7 +319,7 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
           <Check size={16} aria-hidden className="mt-0.5 flex-none" />
           <p>{t("created", { name: created.tradeName || created.legalName })}</p>
         </div>
-        {nfeOutcome && <p role={nfeOutcome === "saved" ? "status" : "alert"} className={nfeOutcome === "saved" ? "banner banner-ok" : "banner banner-warn"}><span>{t(`nfe.${nfeOutcome}`)}{nfeOutcome !== "saved" && <>{" "}<Link href={`/app/companies/${created.id}#nfe`} className="underline">{t("nfe.openCompany")}</Link></>}</span></p>}
+        {nfeOutcome && <p role={nfeOutcome === "saved" ? "status" : "alert"} className={nfeOutcome === "saved" ? "banner banner-ok" : "banner banner-warn"}><span>{t(`nfe.${nfeOutcome}`)}{nfeOutcome !== "saved" && <>{" "}<Link href={companySettingsHref(created.id, "#nfe")} className="underline">{t("nfe.openCompany")}</Link></>}</span></p>}
         {uploaded ? (
           <div className="flex flex-col items-start gap-3 rounded-[12px] border border-accent-border bg-accent-surface px-5 py-8 text-left">
             <ShieldCheck size={28} aria-hidden className="text-accent" />

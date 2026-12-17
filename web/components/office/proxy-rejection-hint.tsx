@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { companySettingsHref } from "@/lib/company-scope";
 
 /** A note refused because the company did not give the office a power of attorney for NFS-e (error NFSE_PROXY_NOT_AUTHORIZED). */
 export function ProxyRejectionHint({ companyId }: { companyId: string }) {
@@ -11,7 +12,7 @@ export function ProxyRejectionHint({ companyId }: { companyId: string }) {
       <p><strong>{t("title")}</strong></p>
       <p>{t("body")}</p>
       <p>{t("retry")}</p>
-      <p><Link href={`/app/companies/${companyId}#certificado-escritorio`} className="underline underline-offset-2">{t("link")}</Link></p>
+      <p><Link href={companySettingsHref(companyId, "#certificado-escritorio")} className="underline underline-offset-2">{t("link")}</Link></p>
     </div>
   );
 }

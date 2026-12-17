@@ -35,7 +35,7 @@ describe("GettingStartedBanner", () => {
     renderBanner();
     await screen.findByText("1 de 4");
     expect(screen.getByText("Próximo: enviar o certificado")).toBeTruthy();
-    expect(go()).toBe("/app/companies/c1#certificado");
+    expect(go()).toBe("/app/companies/c1/settings#certificado");
   });
 
   it("points to the numbering after company and certificate, asking only for authorized invoices", async () => {
@@ -45,7 +45,7 @@ describe("GettingStartedBanner", () => {
     renderBanner();
     await screen.findByText("2 de 4");
     expect(screen.getByText("Próximo: informar a numeração")).toBeTruthy();
-    expect(go()).toBe("/app/companies/c1#numeracao");
+    expect(go()).toBe("/app/companies/c1/settings#numeracao");
     expect(api.invoices).toHaveBeenCalledWith({ status: "authorized", limit: 1 }, expect.anything(), "test");
     expect(api.invoices).toHaveBeenCalledWith({ status: "authorized", limit: 1 }, expect.anything(), "live");
   });
@@ -58,7 +58,7 @@ describe("GettingStartedBanner", () => {
     renderBanner();
     await screen.findByText("3 de 4");
     expect(screen.getByText("Próximo: emitir a primeira nota")).toBeTruthy();
-    expect(go()).toBe("/app/invoices/new");
+    expect(go()).toBe("/app/companies/c1/invoices/new");
   });
 
   it("marks numbering done with \"Nunca emiti\" and remembers it per company", async () => {

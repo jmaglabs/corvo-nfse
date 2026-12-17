@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { AlertTriangle, Building2, Eye, ListPlus, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Modal } from "@/components/ui/modal";
+import { companyEntryHref, pickedPage } from "@/components/dashboard/legacy-redirect";
 import { CompanyForm } from "@/components/dashboard/company-form";
 import { useAuth } from "@/lib/auth";
 import { companies as companiesApi } from "@/lib/api";
@@ -23,6 +24,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { formatDate } from "@/lib/i18n-helpers";
 import { maskCnpj } from "@/lib/masks";
+import { companyHref } from "@/lib/company-scope";
 
 const STATUS_VARIANT: Record<CompanyStatus, BadgeVariant> = {
   ready: "accent",
@@ -47,7 +49,13 @@ function useOpenOnNewParam(allowed: boolean, open: () => void) {
 }
 
 export default function CompaniesPage() {
+  return <Suspense><CompaniesView /></Suspense>;
+}
+
+function CompaniesView() {
   const router = useRouter();
+  // Coming from an old address that needs a company (`?pick=invoices/new`): the chosen company opens that page.
+  const pick = pickedPage(useSearchParams().get("pick"));
   const t = useTranslations("Companies");
   const { can } = useAuth();
   const tCommon = useTranslations("Common");
@@ -73,7 +81,7 @@ export default function CompaniesPage() {
       primary: true,
       cell: (c) => (
         <div className="flex min-w-0 flex-col">
-          <span className="truncate text-text"><Link href={`/app/companies/${c.id}`} className="hover:text-accent">{c.tradeName || c.legalName}</Link></span>
+          <span className="truncate text-text"><Link href={companyEntryHref(c.id, pick)} className="hover:text-accent">{c.tradeName || c.legalName}</Link></span>
           <span className="truncate text-[12px] font-normal text-text-4">{c.legalName}</span>
         </div>
       ),
@@ -118,7 +126,7 @@ export default function CompaniesPage() {
       align: "right",
       cell: (c) => (
         <Link
-          href={`/app/companies/${c.id}`}
+          href={companyEntryHref(c.id, pick)}
           aria-label={t("viewCompany", { name: c.tradeName || c.legalName })}
           title={t("view")}
           className="-my-1.5 inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-white/5 hover:text-text"
@@ -145,6 +153,8 @@ export default function CompaniesPage() {
         }
       />
 
+      {pick && <p role="status" className="banner">{t("pickBanner")}</p>}
+
       {proxyMode && canViewCertificates && <OfficeCertificatesCard certificates={office} canManage={can("nfse.certificates.manage")} onChanged={() => { reloadOffice(); reload(); }} />}
       {proxyMode && <BatchCompaniesDialog open={showBatch} onClose={() => setShowBatch(false)} certificates={office} defaultSeries={settings?.effectiveDefaultDpsSeries ?? "2"} onDone={() => { reloadOffice(); reload(); }} />}
 
@@ -152,7 +162,7 @@ export default function CompaniesPage() {
         <CompanyForm
           onCancel={() => setShowForm(false)}
           onSave={async (input) => { if (!input.taxRegime || !input.taxId) throw new Error("taxRegime and taxId are required"); const created = await companiesApi.create({ ...input, taxRegime: input.taxRegime, taxId: input.taxId }); setCompanies((rows) => [created, ...(rows ?? [])]); return created; }}
-          onFinish={(created) => { setShowForm(false); router.push(`/app/companies/${created.id}`); }}
+          onFinish={(created) => { setShowForm(false); router.push(companyHref(created.id)); }}
         />
       </Modal>
 

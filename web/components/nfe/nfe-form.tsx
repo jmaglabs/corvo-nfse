@@ -1,5 +1,6 @@
 "use client";
 
+import { companyHref } from "@/lib/company-scope";
 import { Select } from "@/components/ui/select";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -121,11 +122,11 @@ export function NfeForm({ companies, initial, resubmitId }: NfeFormProps) {
         if (!when.firstDate) { setErrors({ firstDate: t("schedule.dateRequired") }); setBanner(t("fixFields")); return; }
         // The NF-e is checked now, as a dry-run would: it never becomes a schedule while it is broken.
         const created = await schedulesApi.createNfe(input, { firstDate: when.firstDate, ...(when.mode === "recurring" ? { frequency: when.frequency, ...(when.endsOn ? { endsOn: when.endsOn } : {}) } : {}) }, key.current.value);
-        router.push(`/app/schedules/${created.id}`);
+        router.push(companyHref(form.companyId, `/schedules/${created.id}`));
         return;
       }
       const accepted = resubmitId ? await resubmitNfe(resubmitId, input, key.current.value) : await createNfe(input, key.current.value);
-      router.push(`/app/nfe/${accepted.id}`);
+      router.push(companyHref(form.companyId, `/nfe/${accepted.id}`));
     } catch (cause) { show(cause); }
     finally { inFlight.current = false; setBusy(null); }
   }
@@ -155,8 +156,8 @@ export function NfeForm({ companies, initial, resubmitId }: NfeFormProps) {
         <h2 className="font-medium sm:col-span-2">{t("issuer")}</h2>
         <Field label={t("company")} error={err("companyId")} required>
           {(c) => (
-            <Select {...c} value={form.companyId} disabled={resubmitId !== undefined} onChange={(e) => setForm({ ...form, companyId: e.target.value })}>
-              <option value="">{t("companyChoose")}</option>
+            <Select {...c} value={form.companyId} disabled={resubmitId !== undefined || companies.length === 1} onChange={(e) => setForm({ ...form, companyId: e.target.value })}>
+              {companies.length !== 1 && <option value="">{t("companyChoose")}</option>}
               {companies.map((company) => <option key={company.id} value={company.id}>{company.tradeName || company.legalName}</option>)}
             </Select>
           )}

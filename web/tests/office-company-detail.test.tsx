@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import CompanyDetailPage from "@/app/(dashboard)/app/companies/[id]/page";
+import CompanyDetailPage from "@/app/(dashboard)/app/companies/[id]/settings/page";
 import messages from "@/messages/pt.json";
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), certs: vi.fn(), settings: vi.fn(), office: vi.fn(), deleteCert: vi.fn(), manage: true, noCertView: false }));

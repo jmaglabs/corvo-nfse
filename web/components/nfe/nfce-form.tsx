@@ -1,5 +1,6 @@
 "use client";
 
+import { companyHref } from "@/lib/company-scope";
 import { Select } from "@/components/ui/select";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -113,7 +114,7 @@ export function NfceForm({ companies, initial, resubmitId }: NfceFormProps) {
       const body = JSON.stringify(input);
       if (key.current?.body !== body) key.current = { body, value: crypto.randomUUID() };
       const accepted = resubmitId ? await resubmitNfe(resubmitId, input, key.current.value) : await createNfce(input, key.current.value);
-      router.push(`/app/nfe/${accepted.id}`);
+      router.push(companyHref(form.companyId, `/nfe/${accepted.id}`));
     } catch (cause) { show(cause); }
     finally { inFlight.current = false; setBusy(null); }
   }
@@ -141,8 +142,8 @@ export function NfceForm({ companies, initial, resubmitId }: NfceFormProps) {
       <Card className="grid items-start gap-4 p-5 sm:grid-cols-2">
         <Field label={tf("company")} error={err("companyId")} required>
           {(c) => (
-            <Select {...c} value={form.companyId} disabled={resubmitId !== undefined} onChange={(e) => setForm({ ...form, companyId: e.target.value })}>
-              <option value="">{tf("companyChoose")}</option>
+            <Select {...c} value={form.companyId} disabled={resubmitId !== undefined || companies.length === 1} onChange={(e) => setForm({ ...form, companyId: e.target.value })}>
+              {companies.length !== 1 && <option value="">{tf("companyChoose")}</option>}
               {companies.map((company) => <option key={company.id} value={company.id}>{company.tradeName || company.legalName}</option>)}
             </Select>
           )}

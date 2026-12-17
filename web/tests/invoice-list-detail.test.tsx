@@ -15,7 +15,7 @@ vi.mock("@/lib/auth", () => ({ useAuth: () => ({ can: (permission: string) => pe
 afterEach(cleanup);
 
 const invoice = (over: Partial<Invoice> = {}) =>
-  ({ id: "inv-1", customerName: "Padaria Estrela", amount: 450, status: "authorized", createdAt: "2026-10-16T12:00:00.000Z", externalId: null, ...over }) as unknown as Invoice;
+  ({ id: "inv-1", customerName: "Padaria Estrela", amount: 450, status: "authorized", createdAt: "2026-10-16T12:00:00.000Z", externalId: null, companyId: "c1", ...over }) as unknown as Invoice;
 
 const renderTable = (invoices: Invoice[]) =>
   render(
@@ -31,9 +31,9 @@ describe("invoice list", () => {
     // The table renders a desktop and a mobile layout, so each action appears in both.
     const first = screen.getAllByRole("link", { name: "View details for Padaria Estrela" });
     expect(first.length).toBeGreaterThan(0);
-    for (const link of first) expect(link.getAttribute("href")).toBe("/app/invoices/inv-1");
+    for (const link of first) expect(link.getAttribute("href")).toBe("/app/companies/c1/invoices/inv-1");
 
-    const second = screen.getAllByRole("link").filter((link) => link.getAttribute("href") === "/app/invoices/inv-2" && link.getAttribute("aria-label"));
+    const second = screen.getAllByRole("link").filter((link) => link.getAttribute("href") === "/app/companies/c1/invoices/inv-2" && link.getAttribute("aria-label"));
     expect(second.length).toBeGreaterThan(0);
   });
 });
@@ -44,7 +44,7 @@ describe("invoice list duplicate action", () => {
     renderTable([invoice()]);
     const links = screen.getAllByRole("link", { name: "Duplicate invoice for Padaria Estrela" });
     expect(links.length).toBeGreaterThan(0);
-    for (const link of links) expect(link.getAttribute("href")).toBe("/app/invoices/new?from=inv-1");
+    for (const link of links) expect(link.getAttribute("href")).toBe("/app/companies/c1/invoices/new?from=inv-1");
   });
   it("hides the duplicate action from users who cannot issue invoices", () => {
     auth.canIssue = false;
