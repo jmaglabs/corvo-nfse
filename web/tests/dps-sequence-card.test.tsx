@@ -6,13 +6,17 @@ import { DpsSequenceCard } from "@/components/companies/dps-sequence-card";
 import { ApiError } from "@/lib/api";
 import messages from "@/messages/en.json";
 
-const mocks = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn(), check: vi.fn(), confirm: vi.fn() }));
+const mocks = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn(), check: vi.fn(), confirm: vi.fn(), setSeries: vi.fn() }));
 vi.mock("@/lib/api", async (original) => ({
   ...(await original<typeof import("@/lib/api")>()),
-  companies: { dpsSequence: mocks.get, setDpsSequence: mocks.set, checkDpsNumbering: mocks.check, confirmDpsNumbering: mocks.confirm },
+  companies: { dpsSequence: mocks.get, setDpsSequence: mocks.set, checkDpsNumbering: mocks.check, confirmDpsNumbering: mocks.confirm, setDpsSeries: mocks.setSeries },
 }));
 
-const renderCard = (canManage = true, environment?: "test" | "live") => render(<NextIntlClientProvider locale="en" messages={messages}><DpsSequenceCard companyId="c1" canManage={canManage} environment={environment} /></NextIntlClientProvider>);
+const renderCard = (canManage = true, environment?: "test" | "live", hideSeries = false) => render(<NextIntlClientProvider locale="en" messages={messages}><DpsSequenceCard companyId="c1" canManage={canManage} environment={environment} hideSeries={hideSeries} /></NextIntlClientProvider>);
+const typeSeriesAndSave = (value: string) => {
+  fireEvent.change(screen.getByLabelText(/Series \(DPS\)/), { target: { value } });
+  fireEvent.click(screen.getByRole("button", { name: "Save series" }));
+};
 const typeAndSave = (value: string) => {
   fireEvent.change(screen.getByLabelText(/Next note number \(DPS\)/), { target: { value } });
   fireEvent.click(screen.getByRole("button", { name: "Save number" }));
@@ -127,5 +131,41 @@ describe("DpsSequenceCard", () => {
     renderCard(false);
     await screen.findByText(/no\. 8/);
     expect(screen.queryByRole("button", { name: "Check with the government" })).toBeNull();
+  });
+
+  it("changes the series and shows the new one", async () => {
+    mocks.setSeries.mockResolvedValue({ series: "2", lastNumber: 0 });
+    renderCard();
+    await screen.findByText(/no\. 8/);
+    typeSeriesAndSave("2");
+    await waitFor(() => expect(mocks.setSeries).toHaveBeenCalledWith("c1", "2"));
+    await screen.findByText("Done. The series is now 2.");
+    await screen.findByText("We have not issued any note here yet. The next one will be no. 1 (series 2).");
+  });
+
+  it("rejects an invalid series without calling the API", async () => {
+    renderCard();
+    await screen.findByText(/no\. 8/);
+    typeSeriesAndSave("abc");
+    await screen.findByText("Invalid series. Enter a number from 1 to 99999.");
+    expect(mocks.setSeries).not.toHaveBeenCalled();
+  });
+
+  it("shows the translated text when the series can no longer change", async () => {
+    mocks.setSeries.mockRejectedValue(new ApiError(422, "locked", "DPS_SERIES_LOCKED"));
+    renderCard();
+    await screen.findByText(/no\. 8/);
+    typeSeriesAndSave("3");
+    await screen.findByText(messages.ApiErrors.dps_series_locked);
+  });
+
+  it("hides the series field when asked (office mode has its own) or without permission", async () => {
+    const hidden = renderCard(true, undefined, true);
+    await screen.findByText(/no\. 8/);
+    expect(screen.queryByLabelText(/Series \(DPS\)/)).toBeNull();
+    hidden.unmount();
+    renderCard(false);
+    await screen.findByText(/no\. 8/);
+    expect(screen.queryByRole("button", { name: "Save series" })).toBeNull();
   });
 });
