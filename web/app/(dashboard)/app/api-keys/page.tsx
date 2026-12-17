@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { useTranslations } from "next-intl";
-import { AlertTriangle, KeyRound, Plus } from "lucide-react";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { AlertTriangle, BookOpen, KeyRound, Plus } from "lucide-react";
 import posthog from "posthog-js";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,7 @@ function daysUntil(isoDate: string): number {
 
 export default function ApiKeysPage() {
   const t = useTranslations("ApiKeys");
+  const locale = useLocale();
   const apiUrl = apiOrigin(useDeploymentConfig());
   const apiError = useApiErrorText();
   const tc = useTranslations("Common");
@@ -233,16 +235,22 @@ export default function ApiKeysPage() {
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
-          <Button
-            variant="accent"
-            onClick={() => {
-              setModalOpen(true);
-              setCreateError(null);
-            }}
-          >
-            <Plus size={15} aria-hidden />
-            {t("createKey")}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href={`/${locale}/docs`} className="btn btn-secondary">
+              <BookOpen size={15} aria-hidden />
+              {t("viewDocs")}
+            </Link>
+            <Button
+              variant="accent"
+              onClick={() => {
+                setModalOpen(true);
+                setCreateError(null);
+              }}
+            >
+              <Plus size={15} aria-hidden />
+              {t("createKey")}
+            </Button>
+          </div>
         }
       />
 
