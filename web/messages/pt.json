@@ -10,7 +10,8 @@
       "api": "API",
       "integration": "Venda pela integração",
       "schedule": "Agendamento",
-      "import": "Importação de planilha"
+      "import": "Importação de planilha",
+      "external": "Externa"
     },
     "integration": {
       "woovi": "Venda Pix (Woovi)",
@@ -1156,6 +1157,32 @@
       "close": "Fechar"
     }
   },
+  "ExternalImport": {
+    "title": "Notas emitidas por fora",
+    "hint": "Traga para cá as NFS-e que esta empresa emitiu em outro sistema ou direto no portal nacional. Elas entram na lista de notas como \"Externa\", sem gastar crédito e sem duplicar o que a Corvo emitiu.",
+    "needsCertificate": "Para ler o portal nacional é preciso ter o certificado A1 desta empresa enviado. Envie o certificado na aba Certificado.",
+    "liveOnly": "A importação só funciona em produção.",
+    "rules": "Entram só as notas em que esta empresa é a prestadora. Notas canceladas por fora aparecem como canceladas.",
+    "fromLabel": "Importar a partir de",
+    "fromHint": "Notas emitidas antes desta data não entram.",
+    "fromRequired": "Escolha a data inicial.",
+    "fromFuture": "A data inicial não pode ser no futuro.",
+    "activate": "Ativar importação",
+    "deactivate": "Desligar importação",
+    "syncNow": "Sincronizar agora",
+    "syncRequested": "Leitura pedida. As notas novas aparecem em alguns minutos.",
+    "saved": "Importação ativada. A primeira leitura começa em instantes.",
+    "turnedOff": "Importação desligada. As notas já importadas continuam na lista.",
+    "failed": "Não foi possível salvar. Tente de novo.",
+    "syncFailed": "Não foi possível pedir a leitura. Tente de novo.",
+    "active": "Importando notas emitidas desde {date}.",
+    "lastRun": "Última leitura",
+    "never": "ainda não leu",
+    "imported": "Notas importadas",
+    "pending": "Aguardando leitura",
+    "lastError": "A última leitura deu erro. Ela será tentada de novo sozinha.",
+    "schedule": "A leitura roda sozinha a cada cerca de 1 hora."
+  },
   "MeiLimit": {
     "card": {
       "title": "Teto do MEI em {year}",
@@ -2085,6 +2112,7 @@
     "certificate_not_active": "O certificado não está ativo ou está vencido.",
     "batch_too_large": "Muitos CNPJs de uma vez. Envie no máximo 100 por vez.",
     "dps_series_invalid": "Série inválida. Informe um número de 1 a 99999.",
+    "external_import_unavailable": "Escolha a data inicial e use a empresa em produção para ligar a importação.",
     "dps_series_locked": "A série não pode mais mudar: a empresa já usou números nesta série.",
     "dps_sequence_empty": "Informe a série ou o último número usado.",
     "unsubscribe_link_invalid": "Este link não é válido. Você pode desligar o resumo semanal em Configurações.",

@@ -21,6 +21,7 @@ import {
   type SyncTarget,
 } from '../domain/portal-sync.repository';
 import { PortalEventProcessor } from './portal-event.processor';
+import type { ExternalImportSettings } from './external-note-importer';
 
 const HOUR_MS = 3_600_000;
 /** Pages read for one company in one run; the rest waits for the next run. */
@@ -178,9 +179,14 @@ export class PortalSyncService {
   private async processPending(
     tenantId: string,
     target: SyncTarget,
-    cursor: Pick<PortalSyncCursor, 'firstRoundDoneAt'>,
+    cursor: Pick<PortalSyncCursor, 'firstRoundDoneAt' | 'externalImportFrom'>,
     attempted: Set<string>,
   ): Promise<void> {
+    const externalImport = await this.externalImportOf(
+      tenantId,
+      target,
+      cursor,
+    );
     for (;;) {
       // A document gets one try per run, however many pages the run reads.
       const pending = (
@@ -194,9 +200,29 @@ export class PortalSyncService {
       if (pending.length === 0) return;
       for (const document of pending) {
         attempted.add(document.id);
-        await this.processOne(tenantId, target, cursor, document);
+        await this.processOne(
+          tenantId,
+          target,
+          cursor,
+          document,
+          externalImport,
+        );
       }
     }
+  }
+
+  /** The import settings of the company, or nothing when the import is off. */
+  private async externalImportOf(
+    tenantId: string,
+    target: SyncTarget,
+    cursor: Pick<PortalSyncCursor, 'externalImportFrom'>,
+  ): Promise<ExternalImportSettings | undefined> {
+    if (!cursor.externalImportFrom) return undefined;
+    const taxId = await this.repository.companyTaxId(
+      tenantId,
+      target.companyId,
+    );
+    return taxId ? { from: cursor.externalImportFrom, taxId } : undefined;
   }
 
   private async processOne(
@@ -204,6 +230,7 @@ export class PortalSyncService {
     target: SyncTarget,
     cursor: Pick<PortalSyncCursor, 'firstRoundDoneAt'>,
     document: StoredPortalDocument,
+    externalImport?: ExternalImportSettings,
   ): Promise<void> {
     try {
       await this.processor.process(document, {
@@ -211,6 +238,7 @@ export class PortalSyncService {
         companyId: target.companyId,
         environment: target.environment,
         silent: isBeforeFirstRound(document, cursor),
+        ...(externalImport ? { externalImport } : {}),
       });
       await this.repository.markProcessed(tenantId, document.id);
     } catch (error: unknown) {

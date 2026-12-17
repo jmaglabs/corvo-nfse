@@ -13,6 +13,7 @@ import { useAuth } from "@/lib/auth";
 import type { Company, Certificate } from "@/lib/types";
 import { CompanyForm } from "@/components/dashboard/company-form";
 import { DpsSequenceCard } from "@/components/companies/dps-sequence-card";
+import { ExternalImportCard } from "@/components/companies/external-import-card";
 import { MeiLimitCard } from "@/components/companies/mei-limit-card";
 import { AccountantPackageCard } from "@/components/companies/accountant-package-card";
 import { NfeSettingsForm } from "@/components/companies/nfe-settings-form";
@@ -134,6 +135,7 @@ export default function CompanyDetailPage() {
       {nfe && can("nfe.documents.view") && <NfeSettingsForm nfce companyId={id} state={company.address?.state} canManage={can("nfe.documents.manage")} onSettings={(value) => setStateRegistration(value.stateRegistration)} />}
       {nfse && proxyMode && can("nfse.companies.manage") && <CompanySeriesCard key={company.dpsSeries} company={company} onChanged={setCompany} />}
       {nfse && <DpsSequenceCard key={company.dpsSeries} hideSeries={proxyMode} companyId={id} canManage={can("nfse.companies.manage")} environment={company.environment} />}
+      {nfse && <ExternalImportCard companyId={id} canManage={can("nfse.companies.manage")} />}
     </Section>}
     <Section id="accounting" active={tab === "accounting"} title={t("sections.accounting")}>
       {company.taxRegime === "MEI" && <MeiLimitCard companyId={id} canManage={can("nfse.companies.manage")} />}

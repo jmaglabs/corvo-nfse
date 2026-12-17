@@ -30,7 +30,7 @@ export const NFSE_LIST_TOOL = {
       },
       origin: {
         type: 'string',
-        description: `Filter by where the invoice came from (${INVOICE_ORIGINS.join(', ')}): dashboard = issued in the web app, integration = a sale from a connected payment platform, schedule, import, api = sent by a client or AI agent`,
+        description: `Filter by where the invoice came from (${INVOICE_ORIGINS.join(', ')}): dashboard = issued in the web app, integration = a sale from a connected payment platform, schedule, import, external = issued outside Corvo and imported from the national portal, api = sent by a client or AI agent`,
       },
       external_id: {
         type: 'string',

@@ -66,7 +66,7 @@ export default function InvoiceDetailPage() {
     finally { downloadBusy.current = false; setDownloading(false); }
   }
   if (!invoice || invoice.id !== id) return error ? <div className="flex flex-col gap-4"><p role="alert">{error}</p><Button onClick={() => setRevision((value) => value + 1)}>{t("refresh")}</Button></div> : <DetailSkeleton label={t("loading")} />;
-  const cancellable = canCancelInvoice(invoice.status, can("nfse.invoices.issue")); const substitutable = canSubstituteInvoice(invoice.status, can("nfse.invoices.issue")); const hasDocuments = Boolean(invoice.authorizedAt); const scheduled = isScheduled(invoice);
+  const outside = invoiceOrigin(invoice).kind === "external"; const cancellable = !outside && canCancelInvoice(invoice.status, can("nfse.invoices.issue")); const substitutable = !outside && canSubstituteInvoice(invoice.status, can("nfse.invoices.issue")); const hasDocuments = Boolean(invoice.authorizedAt); const scheduled = isScheduled(invoice);
   const refusalText = (reason?: string | null) => { const { code, message } = cancellationRefusal(reason); return message ? invoiceError(code, message) : ""; };
   const date = (value: string) => new Date(value).toLocaleString(locale === "pt" ? "pt-BR" : "en-US");
   const brl = new Intl.NumberFormat(locale === "pt" ? "pt-BR" : "en-US", { style: "currency", currency: "BRL" });

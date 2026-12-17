@@ -10,7 +10,8 @@
       "api": "API",
       "integration": "Integration sale",
       "schedule": "Schedule",
-      "import": "Spreadsheet import"
+      "import": "Spreadsheet import",
+      "external": "External"
     },
     "integration": {
       "woovi": "Pix sale (Woovi)",
@@ -1156,6 +1157,32 @@
       "close": "Close"
     }
   },
+  "ExternalImport": {
+    "title": "Notes issued elsewhere",
+    "hint": "Bring in the NFS-e this company issued in another system or straight on the national portal. They show in the invoice list as \"External\", spend no credit and never duplicate what Corvo issued.",
+    "needsCertificate": "Reading the national portal needs this company's A1 certificate. Upload it in the Certificate tab.",
+    "liveOnly": "Import only works in production.",
+    "rules": "Only notes where this company is the provider are imported. Notes cancelled elsewhere show as cancelled.",
+    "fromLabel": "Import from",
+    "fromHint": "Notes issued before this date are not imported.",
+    "fromRequired": "Choose the start date.",
+    "fromFuture": "The start date cannot be in the future.",
+    "activate": "Turn on import",
+    "deactivate": "Turn off import",
+    "syncNow": "Sync now",
+    "syncRequested": "Read requested. New notes show up in a few minutes.",
+    "saved": "Import turned on. The first read starts shortly.",
+    "turnedOff": "Import turned off. Notes already imported stay in the list.",
+    "failed": "Could not save. Try again.",
+    "syncFailed": "Could not request the read. Try again.",
+    "active": "Importing notes issued since {date}.",
+    "lastRun": "Last read",
+    "never": "not read yet",
+    "imported": "Notes imported",
+    "pending": "Waiting to be read",
+    "lastError": "The last read failed. It will be retried on its own.",
+    "schedule": "The read runs on its own about every hour."
+  },
   "MeiLimit": {
     "card": {
       "title": "MEI annual limit for {year}",
@@ -2085,6 +2112,7 @@
     "certificate_not_active": "The certificate is not active or has expired.",
     "batch_too_large": "Too many CNPJs at once. Send at most 100 at a time.",
     "dps_series_invalid": "Invalid series. Enter a number from 1 to 99999.",
+    "external_import_unavailable": "Choose the start date and use the company in production to turn the import on.",
     "dps_series_locked": "The series can no longer change: the company already used numbers in it.",
     "dps_sequence_empty": "Enter the series or the last number used.",
     "unsubscribe_link_invalid": "This link is not valid. You can turn the weekly summary off in Settings.",

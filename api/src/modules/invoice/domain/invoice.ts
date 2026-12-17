@@ -268,6 +268,67 @@ export class Invoice {
     });
   }
 
+  /**
+   * A note someone else issued for the company (another system, the portal itself) that Corvo read
+   * from the national portal. It is born authorized, keeps no DPS numbering of Corvo's and is keyed
+   * `external:<access key>` so the same note can never be imported twice.
+   */
+  static createExternal(input: {
+    companyId: string;
+    tenantId: string;
+    accessKey: string;
+    nfseNumber: number;
+    customer: CustomerSnapshot | null;
+    service: { description: string; code: string; municipalityCode: string };
+    amount: number;
+    competenceDate: Date;
+    issuedAt: Date;
+  }): Invoice {
+    const now = new Date();
+    return new Invoice({
+      id: randomUUID(),
+      companyId: input.companyId,
+      tenantId: input.tenantId,
+      environment: 'live',
+      documentKeyVersion: 2,
+      requestHash: null,
+      externalId: null,
+      idempotencyKey: `external:${input.accessKey}`,
+      status: 'authorized',
+      customerSnapshot: input.customer,
+      serviceSnapshot: { ...input.service },
+      taxSnapshot: {},
+      amount: input.amount,
+      currency: 'BRL',
+      competenceDate: input.competenceDate,
+      scheduledFor: null,
+      dpsId: null,
+      dpsSeries: null,
+      dpsNumber: null,
+      accessKey: input.accessKey,
+      nfseNumber: input.nfseNumber,
+      fiscalProvider: 'national',
+      fiscalSchemaVersion: 'v2_02',
+      issuedAt: input.issuedAt,
+      authorizedAt: input.issuedAt,
+      lastErrorCode: null,
+      lastErrorMessage: null,
+      lastErrorProvider: null,
+      signingCertificateId: null,
+      cancellationCertificateId: null,
+      requestedBy: { type: 'system', id: null },
+      documentsReadyAt: null,
+      lastEmailStatus: null,
+      lastEmailSentAt: null,
+      cancellationReason: null,
+      cancellationDescription: null,
+      cancelledAt: null,
+      cancellationRequestedAt: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
   static reconstitute(props: InvoiceProps): Invoice {
     return new Invoice(props);
   }

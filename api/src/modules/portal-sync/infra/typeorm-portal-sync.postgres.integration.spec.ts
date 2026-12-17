@@ -177,6 +177,71 @@ describePostgres('portal sync repository with restricted role', () => {
     expect(await repository.listTargets(tenantA)).toEqual([]);
   });
 
+  it('turns the import of outside notes on, stores the period again, and turns it off', async () => {
+    const target = { companyId: companyB, environment: 'live' as const };
+    const note = (nsu: number, generatedAt: string, type = 'NFSE') => ({
+      ...document(nsu),
+      documentType: type,
+      eventType: type === 'EVENTO' ? 'CANCELAMENTO' : null,
+      generatedAt: new Date(generatedAt),
+    });
+    await repository.createCursor(tenantB, target, new Date('2026-11-11'));
+    await repository.saveDocument(tenantB, target, note(1, '2026-09-01'));
+    await repository.saveDocument(tenantB, target, note(2, '2026-10-05'));
+    await repository.saveDocument(
+      tenantB,
+      target,
+      note(3, '2026-10-06', 'EVENTO'),
+    );
+    await repository.saveDocument(tenantB, target, {
+      ...note(4, '2026-10-07', 'EVENTO'),
+      eventType: 'CONFIRMACAO_TOMADOR',
+    });
+    for (const row of await repository.listUnprocessed(tenantB, target, 5, 10))
+      await repository.markProcessed(tenantB, row.id);
+    expect(await repository.listUnprocessed(tenantB, target, 5, 10)).toEqual(
+      [],
+    );
+    const now = new Date('2026-12-01T12:00:00Z');
+
+    await repository.setExternalImport(tenantB, target, '2026-10-01', now);
+
+    expect(await repository.findCursor(tenantB, target)).toMatchObject({
+      externalImportFrom: '2026-10-01',
+      nextRunAt: now,
+    });
+    // The note and the cancellation of the period come back, in NSU order; older and other events do not.
+    expect(
+      (await repository.listUnprocessed(tenantB, target, 5, 10)).map(
+        (row) => row.nsu,
+      ),
+    ).toEqual([2, 3]);
+    expect(await repository.externalImportCounts(tenantB, target, 5)).toEqual({
+      imported: 0,
+      pending: 2,
+    });
+    expect(await repository.companyTaxId(tenantB, companyB)).toBe(
+      '11222333000181',
+    );
+    expect(await repository.hasInvoiceOfDps(tenantB, target, 'DPS1')).toBe(
+      false,
+    );
+
+    await repository.setExternalImport(tenantB, target, null, now);
+    expect(
+      (await repository.findCursor(tenantB, target))?.externalImportFrom,
+    ).toBeNull();
+
+    await repository.requestRun(
+      tenantB,
+      target,
+      new Date('2026-12-02T00:00:00Z'),
+    );
+    expect((await repository.findCursor(tenantB, target))?.nextRunAt).toEqual(
+      new Date('2026-12-02T00:00:00Z'),
+    );
+  });
+
   it('never shows or touches another workspace', async () => {
     expect(await repository.findCursor(tenantB, targetA)).toBeNull();
     expect(await repository.listTargets(tenantB)).toEqual([]);

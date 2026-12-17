@@ -17,6 +17,7 @@ vi.mock("@/lib/api", async (original) => ({
   officeCertificates: { list: mocks.office },
 }));
 vi.mock("@/components/companies/municipality-agreement-notice", () => ({ MunicipalityAgreementNotice: () => null }));
+vi.mock("@/components/companies/external-import-card", () => ({ ExternalImportCard: () => null }));
 vi.mock("@/components/dashboard/company-form", () => ({ CompanyForm: () => null }));
 vi.mock("@/components/companies/dps-sequence-card", () => ({ DpsSequenceCard: () => null }));
 vi.mock("@/components/companies/mei-limit-card", () => ({ MeiLimitCard: () => null }));

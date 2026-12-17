@@ -34,6 +34,7 @@ describe("invoiceOrigin", () => {
     ["integ_abc", "weird", "Integration sale"],
     ["schedule:s1:2026-01-05", null, "Schedule"],
     ["import:i1:3", "linha-3", "Spreadsheet import"],
+    ["external:35260412345678000190", null, "External"],
     ["k1", "dashboard-9f2", "Dashboard"],
     ["k1", "pedido-12", "API"],
     [null, null, "API"],
@@ -72,5 +73,18 @@ describe("invoice detail origin", () => {
     expect(screen.getByText("Your reference")).toBeTruthy();
     expect(screen.getByText("pedido-12")).toBeTruthy();
     expect(screen.queryByTestId("raw-reference")).toBeNull();
+  });
+
+  it("labels a note issued outside Corvo and offers neither cancel nor substitute", async () => {
+    await renderPage(invoice({ idempotencyKey: "external:35260412345678000190", externalId: null }));
+    expect(screen.getByText("External")).toBeTruthy();
+    expect(screen.queryByText(messages.InvoiceDetail.cancel.open)).toBeNull();
+    expect(screen.queryByText(messages.InvoiceDetail.substitute.open)).toBeNull();
+  });
+
+  it("still offers cancel and substitute on a note Corvo issued", async () => {
+    await renderPage(invoice({ idempotencyKey: "k1", externalId: "pedido-12" }));
+    expect(screen.getByText(messages.InvoiceDetail.cancel.open)).toBeTruthy();
+    expect(screen.getByText(messages.InvoiceDetail.substitute.open)).toBeTruthy();
   });
 });

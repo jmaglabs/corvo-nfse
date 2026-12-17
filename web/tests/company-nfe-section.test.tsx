@@ -16,6 +16,7 @@ vi.mock("@/lib/api", async (original) => ({
   collectAll: async () => [],
 }));
 vi.mock("@/lib/use-scroll-to-hash", () => ({ useScrollToHash: () => undefined }));
+vi.mock("@/components/companies/external-import-card", () => ({ ExternalImportCard: () => null }));
 vi.mock("@/components/companies/nfe-settings-form", () => ({
   NfeSettingsForm: ({ canManage, onSettings }: { canManage: boolean; onSettings?: (value: { stateRegistration: string | null }) => void }) => {
     useEffect(() => { onSettings?.({ stateRegistration: state.ie }); }, [onSettings]);
