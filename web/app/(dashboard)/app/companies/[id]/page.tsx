@@ -2,7 +2,7 @@
 import { MunicipalityAgreementNotice } from "@/components/companies/municipality-agreement-notice";
 import { useEffect, useState, type ReactNode } from "react";
 import { Check, ChevronRight } from "lucide-react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { companies, certificates, collectAll } from "@/lib/api";
 import { useOfficeCertificates } from "@/lib/use-office-certificates";
@@ -25,8 +25,19 @@ import { Card } from "@/components/ui/card";
 import { DetailSkeleton } from "@/components/ui/detail-skeleton";
 import { Modal } from "@/components/ui/modal";
 import { PageHeader } from "@/components/ui/page-header";
+import { Tabs, tabButtonId, tabPanelId } from "@/components/ui/tabs";
 import { useScrollToHash } from "@/lib/use-scroll-to-hash";
 import { useApiErrorText } from "@/lib/use-api-error";
+
+const TAB_IDS = ["data", "fiscal", "certificate", "issuing", "accounting", "danger"] as const;
+type TabId = (typeof TAB_IDS)[number];
+/** Old links such as /companies/ID#certificado keep working: the hash picks the tab that holds that anchor. */
+const HASH_TAB: Record<string, TabId> = { fiscal: "fiscal", certificado: "certificate", "certificado-escritorio": "certificate", numeracao: "issuing", nfe: "issuing" };
+function tabFromLocation(): TabId | null {
+  const param = new URLSearchParams(window.location.search).get("tab");
+  const named = TAB_IDS.find((value) => value === param);
+  return named ?? HASH_TAB[window.location.hash.slice(1)] ?? null;
+}
 
 export default function CompanyDetailPage() {
   const { id } = useParams<{ id: string }>(); const router = useRouter();
@@ -43,7 +54,17 @@ export default function CompanyDetailPage() {
   const { proxyMode } = useOfficeMode();
   const { certificates: office, failed: officeFailed, reload: reloadOffice } = useOfficeCertificates(proxyMode && certificateView);
   const confirmingShared = confirmation?.kind === "certificate" && certs.find((item) => item.id === confirmation.id)?.purpose === "proxy";
-  useScrollToHash("certificado", certificateView && company?.id === id);
+  const [requestedTab, setRequestedTab] = useState<TabId | null>(null);
+  const search = useSearchParams().toString();
+  useEffect(() => {
+    const read = () => setRequestedTab(tabFromLocation());
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [search]);
+  useScrollToHash("fiscal", company?.id === id && requestedTab === "fiscal");
+  useScrollToHash("numeracao", company?.id === id && requestedTab === "issuing");
+  useScrollToHash("certificado", certificateView && company?.id === id && requestedTab === "certificate");
   useEffect(() => {
     const abort = new AbortController();
     Promise.all([companies.get(id, abort.signal), certificateView ? collectAll((cursor) => certificates.list(id, { cursor, limit: 1000 }, abort.signal)) : Promise.resolve([])])
@@ -65,14 +86,18 @@ export default function CompanyDetailPage() {
   const setup = companySetup(company);
   const nfse = company.issuesNfse ?? true; const nfe = company.issuesNfe ?? true; const showNfe = nfe && can("nfe.documents.view");
   const date = (value: string) => new Date(value).toLocaleDateString(locale === "pt" ? "pt-BR" : "en-US");
+  const available: TabId[] = ["data", "fiscal", ...(certificateView ? ["certificate" as const] : []), ...(nfse || showNfe ? ["issuing" as const] : []), "accounting", ...(can("nfse.companies.manage") ? ["danger" as const] : [])];
+  const tab = requestedTab && available.includes(requestedTab) ? requestedTab : "data";
+  const selectTab = (next: string) => { setRequestedTab(next as TabId); window.history.replaceState(null, "", `?tab=${next}`); };
   return <div className="flex max-w-[900px] flex-col gap-6">
     <PageHeader title={company.tradeName || company.legalName} subtitle={`${company.taxId} · ${tc(`status.${company.status}`)}`} actions={can("nfse.companies.manage") && <Button onClick={() => setEditing(true)}>{t("edit")}</Button>} />
     {error && <p role="alert" className="banner banner-danger">{error}</p>}
-    <Section title={t("sections.data")}>
+    <Tabs label={t("tabsLabel")} prefix="company" active={tab} onChange={selectTab} items={available.map((value) => ({ id: value, label: t(`sections.${value}`), danger: value === "danger" }))} />
+    <Section id="data" active={tab === "data"} title={t("sections.data")}>
       <Card className="grid gap-4 p-5 sm:grid-cols-2"><div><p className="eyebrow">{t("legalName")}</p><p>{company.legalName}</p></div><div><p className="eyebrow">{t("taxRegime")}</p><p>{company.taxRegime ?? "—"}</p></div>{nfse && <div><p className="eyebrow">{t("municipalReg")}</p><p>{company.municipalReg || "—"}</p></div>}<div><p className="eyebrow">{t("municipality")}</p><p>{company.municipalityCode || "—"} · {company.address.city} {company.address.state}</p></div>{nfe && can("nfe.documents.view") && <div><p className="eyebrow">{t("stateRegistration")}</p><p className="font-mono" data-testid="company-ie">{stateRegistration || "—"}</p></div>}{nfse && <div><p className="eyebrow">{t("defaultServiceCode")}</p><p className="font-mono">{company.defaultServiceCode || "—"}</p></div>}<div><p className="eyebrow">{t("environment")}</p><p>{t(`env.${company.environment}`)}</p></div></Card>
       {nfse && <MunicipalityAgreementNotice municipalityCode={company.municipalityCode} taxRegime={company.taxRegime} agreement={company.municipalityAgreement} />}
     </Section>
-    <Section title={t("sections.fiscal")} hint={t("sections.fiscalHint")}>
+    <Section id="fiscal" active={tab === "fiscal"} title={t("sections.fiscal")} hint={t("sections.fiscalHint")}>
       {company.status === "ready" && <p className="banner banner-ok"><Check size={16} aria-hidden className="mt-0.5 flex-none text-accent" />{t("setup.complete")}</p>}
       {company.status === "blocked" && <p role="alert" className="banner banner-danger">{t("blocked")}</p>}
       {company.status !== "blocked" && !setup.allDone && (
@@ -101,20 +126,20 @@ export default function CompanyDetailPage() {
       <CompanyFiscalGuide company={company} />
       <details id="fiscal" className="group scroll-mt-24"><summary className="cursor-pointer text-sm underline">{t("fiscalAdvanced")}</summary><div className="mt-4"><CompanyFiscalSetup company={company} /></div></details>
     </Section>
-    {certificateView && <Section title={t("sections.certificate")} hint={t("sections.certificateHint")}>
+    {certificateView && <Section id="certificate" active={tab === "certificate"} title={t("sections.certificate")} hint={t("sections.certificateHint")}>
       {certificateView && <Card id="certificado" className={`flex scroll-mt-24 flex-col gap-4 p-5`}><div className="flex items-center justify-between gap-4"><h2 className="text-base font-medium">{t("certificates")}</h2>{can("nfse.certificates.manage") && <Button variant="secondary" onClick={() => setUploading(true)}>{t("upload")}</Button>}</div>{certs.length === 0 ? <p className="text-sm text-text-3">{t("noCertificates")}</p> : certs.map((cert) => <div key={cert.id} className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4"><div><p>{cert.subject}</p><p className="font-mono text-xs text-text-3">{cert.serialNumber}</p><p className="text-sm text-text-3">{t("validUntil")}: {date(cert.validUntil)} · {t(new Date(cert.validUntil).getTime() < now ? "expired" : cert.status)}</p>{new Date(cert.validUntil).getTime() >= now && new Date(cert.validUntil).getTime() - now < 30 * 86400000 && <p className="text-[12.5px] text-warn">{t("expiresSoon")}</p>}</div>{can("nfse.certificates.manage") && <Button variant="danger" onClick={() => setConfirmation({ kind: "certificate", id: cert.id })}>{t(cert.purpose === "proxy" ? "detach" : "revoke")}</Button>}</div>)}</Card>}
       {proxyMode && certificateView && <CompanyCertificateCard company={company} office={office} officeFailed={officeFailed} ownCertificates={certs} canManage={can("nfse.companies.manage") && can("nfse.certificates.manage")} onChanged={setCompany} onUploadOwn={() => setUploading(true)} />}
     </Section>}
-    {(nfse || showNfe) && <Section title={t("sections.issuing")} hint={t("sections.issuingHint")}>
+    {(nfse || showNfe) && <Section id="issuing" active={tab === "issuing"} title={t("sections.issuing")} hint={t("sections.issuingHint")}>
       {nfe && can("nfe.documents.view") && <NfeSettingsForm nfce companyId={id} state={company.address?.state} canManage={can("nfe.documents.manage")} onSettings={(value) => setStateRegistration(value.stateRegistration)} />}
       {nfse && proxyMode && can("nfse.companies.manage") && <CompanySeriesCard key={company.dpsSeries} company={company} onChanged={setCompany} />}
       {nfse && <DpsSequenceCard key={company.dpsSeries} hideSeries={proxyMode} companyId={id} canManage={can("nfse.companies.manage")} environment={company.environment} />}
     </Section>}
-    <Section title={t("sections.accounting")}>
+    <Section id="accounting" active={tab === "accounting"} title={t("sections.accounting")}>
       {company.taxRegime === "MEI" && <MeiLimitCard companyId={id} canManage={can("nfse.companies.manage")} />}
       <AccountantPackageCard companyId={id} canManage={can("nfse.companies.manage")} environment={company.environment} />
     </Section>
-    {can("nfse.companies.manage") && <Section title={t("sections.danger")}>
+    {can("nfse.companies.manage") && <Section id="danger" active={tab === "danger"} title={t("sections.danger")}>
       <Card className="flex flex-wrap items-center justify-between gap-4 border-danger/40 p-5"><div className="min-w-0 flex-1"><h3 className="text-base font-medium">{t("dangerTitle")}</h3><p className="mt-0.5 text-[13px] text-text-3">{t("dangerHint")}</p></div><Button variant="danger" onClick={() => setConfirmation({ kind: "company", id })}>{t("delete")}</Button></Card>
     </Section>}
     <Modal open={editing} onClose={() => setEditing(false)} title={t("edit")} wide><CompanyForm company={company} onCancel={() => setEditing(false)} onSave={async (input) => { setCompany(await companies.update(id, input)); setEditing(false); }} /></Modal>
@@ -123,10 +148,11 @@ export default function CompanyDetailPage() {
   </div>;
 }
 
-/** Groups related cards under one heading, so the page reads in blocks instead of one long list. */
-function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
-  return <section aria-label={title} className="flex flex-col gap-4">
-    <div className="border-b border-border pb-2"><h2 className="text-[13px] font-medium uppercase tracking-wider text-text-3">{title}</h2>{hint && <p className="mt-0.5 text-[12.5px] text-text-4">{hint}</p>}</div>
+/** One tab's content: a labelled panel with an optional hint (the title is spoken by screen readers, the tab already shows it). */
+function Section({ id, active, title, hint, children }: { id: string; active: boolean; title: string; hint?: string; children: ReactNode }) {
+  return <section role="tabpanel" hidden={!active} id={tabPanelId("company", id)} aria-labelledby={tabButtonId("company", id)} className="flex flex-col gap-4">
+    <h2 className="sr-only">{title}</h2>
+    {hint && <p className="text-[13px] text-text-3">{hint}</p>}
     {children}
   </section>;
 }
