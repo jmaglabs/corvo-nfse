@@ -587,7 +587,8 @@ export function applyOrigin(
   if (
     origin === 'integration' ||
     origin === 'schedule' ||
-    origin === 'import'
+    origin === 'import' ||
+    origin === 'external'
   ) {
     qb.andWhere(keyStartsWith(ORIGIN_KEY_PREFIX[origin]));
     return;

@@ -26,6 +26,7 @@ import {
 import type { Invoice } from '../domain/invoice';
 import { buildInvoiceState } from '../domain/invoice-state';
 import type { WebhookEvent } from '@/modules/webhooks-config/domain/webhook-event';
+import { originOf } from '../domain/invoice-origin';
 import type { NfseDocPrepJobData } from '@/infra/queues/nfse-doc-prep-job.types';
 import type { NfseEmailJobData } from '@/infra/queues/nfse-email-job.types';
 
@@ -126,8 +127,8 @@ export class NfseDocPrepProcessor extends WorkerHost {
         return;
       }
 
-      // 6. Emit webhook
-      if (won)
+      // 6. Emit webhook (a note imported from outside Corvo never announced itself either)
+      if (won && originOf(invoice.toSnapshot()) !== 'external')
         await this.emitWebhook(
           tenantId,
           'nfse.invoice.documents_ready',

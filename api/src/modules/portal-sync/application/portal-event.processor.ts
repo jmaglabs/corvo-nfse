@@ -18,6 +18,10 @@ import { InvoiceLifecycleService } from '@/modules/invoice/application/invoice-l
 import { InvoiceWebhookPublisher } from '@/modules/invoice/application/invoice-webhook.publisher';
 import type { StoredPortalDocument } from '../domain/portal-sync.repository';
 import { effectOf, eventReason } from './portal-event';
+import {
+  ExternalNoteImporter,
+  type ExternalImportSettings,
+} from './external-note-importer';
 
 export interface PortalDocumentContext {
   tenantId: string;
@@ -28,6 +32,8 @@ export interface PortalDocumentContext {
    * tells nobody. Test never notifies either.
    */
   silent: boolean;
+  /** Set when the company asked to import the notes issued outside Corvo. */
+  externalImport?: ExternalImportSettings;
 }
 
 /**
@@ -45,6 +51,7 @@ export class PortalEventProcessor {
     private readonly webhooks: InvoiceWebhookPublisher,
     private readonly eventBus: ApplicationEventBus,
     private readonly meiLimit: IMeiLimitRepository,
+    private readonly externalNotes: ExternalNoteImporter,
   ) {}
 
   /** Throws when the document cannot be handled; the caller keeps it for another try. */
@@ -54,6 +61,13 @@ export class PortalEventProcessor {
   ): Promise<void> {
     if (document.documentType === 'NFSE') {
       await this.rememberIssuedNote(document, context);
+      if (context.externalImport)
+        await this.externalNotes.import(document, {
+          tenantId: context.tenantId,
+          companyId: context.companyId,
+          environment: context.environment,
+          externalImport: context.externalImport,
+        });
       return;
     }
     if (document.documentType !== 'EVENTO') return;

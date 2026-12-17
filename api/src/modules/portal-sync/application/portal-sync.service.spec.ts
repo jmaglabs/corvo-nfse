@@ -22,10 +22,7 @@ const NOW = new Date('2026-11-11T12:00:00Z');
 const HOUR = 3_600_000;
 
 /** What the repository keeps per company: the cursor plus the columns an update can set. */
-type StoredCursor = PortalSyncCursor & {
-  lastRunAt?: Date;
-  lastError?: string | null;
-};
+type StoredCursor = PortalSyncCursor;
 
 /** In-memory stand-in for the repository, keyed like the real tables are. */
 class MemoryRepository {
@@ -49,6 +46,9 @@ class MemoryRepository {
       nextRunAt,
       idleRuns: 0,
       failures: 0,
+      lastRunAt: null,
+      lastError: null,
+      externalImportFrom: null,
     });
     return Promise.resolve();
   });
@@ -93,6 +93,7 @@ class MemoryRepository {
       true;
     return Promise.resolve();
   });
+  companyTaxId = jest.fn().mockResolvedValue('00574753000100');
   markFailed = jest.fn((_tenantId: string, id: string) => {
     this.documents.get(id)!.attempts += 1;
     return Promise.resolve();
@@ -145,6 +146,9 @@ function setup(
       nextRunAt: new Date(NOW.getTime() - 1),
       idleRuns: 0,
       failures: 0,
+      lastRunAt: null,
+      lastError: null,
+      externalImportFrom: null,
       ...options.cursor,
     });
   const provider = { fetchPortalDocuments: jest.fn() };
@@ -384,6 +388,40 @@ describe('PortalSyncService', () => {
       await service.sync(TENANT, target, NOW);
 
       expect([...repository.documents.values()].map((d) => d.nsu)).toEqual([7]);
+    });
+  });
+
+  describe('import of notes issued outside Corvo', () => {
+    it('hands the start date and the company tax id to the processor only when the company asked', async () => {
+      const { service, provider, processor } = setup({
+        cursor: { externalImportFrom: '2026-10-01' },
+      });
+      provider.fetchPortalDocuments
+        .mockResolvedValueOnce(page([doc(1)], 0))
+        .mockResolvedValueOnce(EMPTY(1));
+
+      await service.sync(TENANT, target, NOW);
+
+      expect(processor.process).toHaveBeenCalledWith(
+        expect.objectContaining({ nsu: 1 }),
+        expect.objectContaining({
+          externalImport: { from: '2026-10-01', taxId: '00574753000100' },
+        }),
+      );
+    });
+
+    it('leaves the import out when it is off', async () => {
+      const { service, provider, processor, repository } = setup();
+      provider.fetchPortalDocuments
+        .mockResolvedValueOnce(page([doc(1)], 0))
+        .mockResolvedValueOnce(EMPTY(1));
+
+      await service.sync(TENANT, target, NOW);
+
+      expect(repository.companyTaxId).not.toHaveBeenCalled();
+      expect(
+        (processor.process.mock.calls[0] as unknown[])[1],
+      ).not.toHaveProperty('externalImport');
     });
   });
 
@@ -650,6 +688,9 @@ describe('PortalSyncService', () => {
           nextRunAt: NOW,
           idleRuns: 0,
           failures: 0,
+          lastRunAt: null,
+          lastError: null,
+          externalImportFrom: null,
         });
         provider.fetchPortalDocuments
           .mockResolvedValueOnce(page([doc(1)], 0))

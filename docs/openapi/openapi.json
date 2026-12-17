@@ -7035,7 +7035,8 @@
                 "api",
                 "integration",
                 "schedule",
-                "import"
+                "import",
+                "external"
               ],
               "type": "string"
             }

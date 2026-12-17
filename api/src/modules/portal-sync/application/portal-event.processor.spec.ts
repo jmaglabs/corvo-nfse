@@ -105,6 +105,7 @@ function setup(stored: Invoice | null = invoice()) {
   const webhooks = { publish: jest.fn().mockResolvedValue(undefined) };
   const eventBus = { publishBestEffort: jest.fn() };
   const meiLimit = { recordPortalNote: jest.fn().mockResolvedValue(undefined) };
+  const externalNotes = { import: jest.fn().mockResolvedValue('imported') };
   const processor = new PortalEventProcessor(
     invoices as never,
     timeline as never,
@@ -112,6 +113,7 @@ function setup(stored: Invoice | null = invoice()) {
     webhooks as never,
     eventBus as never,
     meiLimit as never,
+    externalNotes as never,
   );
   return {
     processor,
@@ -121,6 +123,7 @@ function setup(stored: Invoice | null = invoice()) {
     webhooks,
     eventBus,
     meiLimit,
+    externalNotes,
   };
 }
 
@@ -466,6 +469,36 @@ describe('PortalEventProcessor', () => {
       });
       expect(invoices.findByAccessKeyAndTenantId).not.toHaveBeenCalled();
       expect(timeline.savePortalEntry).not.toHaveBeenCalled();
+    });
+
+    it('imports the note only when the company asked for it', async () => {
+      const { processor, externalNotes } = setup();
+      parseNfseXml.mockReturnValue({
+        infNFSe: {
+          DPS: {
+            infDPS: {
+              dhEmi: new Date('2026-05-04T10:00:00-03:00'),
+              valores: { vServPrest: { vServ: 10 } },
+            },
+          },
+        },
+      });
+      const note = { ...document(null, '<NFSe/>'), documentType: 'NFSE' };
+
+      await processor.process(note, live);
+      expect(externalNotes.import).not.toHaveBeenCalled();
+
+      const externalImport = {
+        from: '2026-05-01',
+        taxId: '00.574.753/0001-00',
+      };
+      await processor.process(note, { ...live, externalImport });
+      expect(externalNotes.import).toHaveBeenCalledWith(note, {
+        tenantId: live.tenantId,
+        companyId: live.companyId,
+        environment: live.environment,
+        externalImport,
+      });
     });
 
     it('keeps an NFS-e whose XML cannot be read for another try', async () => {

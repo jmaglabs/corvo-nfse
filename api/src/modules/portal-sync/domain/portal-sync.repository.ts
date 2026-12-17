@@ -13,6 +13,10 @@ export interface PortalSyncCursor {
   nextRunAt: Date;
   idleRuns: number;
   failures: number;
+  lastRunAt: Date | null;
+  lastError: string | null;
+  /** `YYYY-MM-DD` the company asked to import notes issued outside Corvo from; null when it did not. */
+  externalImportFrom: string | null;
 }
 
 export type PortalSyncCursorUpdate = Partial<
@@ -71,4 +75,38 @@ export abstract class IPortalSyncRepository {
     documentId: string,
     error: string,
   ): Promise<void>;
+
+  /** Tax id of the company as registered, or null when it is gone. */
+  abstract companyTaxId(
+    tenantId: string,
+    companyId: string,
+  ): Promise<string | null>;
+  /**
+   * Turns the import of external notes on from a date (creating the cursor when needed) or off (null).
+   * Turning it on stores the documents of that period again for processing and asks for a read now.
+   */
+  abstract setExternalImport(
+    tenantId: string,
+    target: SyncTarget,
+    from: string | null,
+    now: Date,
+  ): Promise<void>;
+  /** Asks for a read on the next tick of the scheduler. */
+  abstract requestRun(
+    tenantId: string,
+    target: SyncTarget,
+    now: Date,
+  ): Promise<void>;
+  /** How many notes were imported so far, and how many portal documents still wait to be processed. */
+  abstract externalImportCounts(
+    tenantId: string,
+    target: SyncTarget,
+    maxAttempts: number,
+  ): Promise<{ imported: number; pending: number }>;
+  /** True when the company has an invoice made from this DPS (a note Corvo itself is issuing). */
+  abstract hasInvoiceOfDps(
+    tenantId: string,
+    target: SyncTarget,
+    dpsId: string,
+  ): Promise<boolean>;
 }
