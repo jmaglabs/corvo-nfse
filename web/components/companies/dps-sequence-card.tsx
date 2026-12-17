@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/input";
 
 /** Where the DPS numbering of a company stands, and the way to continue it from notes issued elsewhere. */
-export function DpsSequenceCard({ companyId, canManage, environment }: { companyId: string; canManage: boolean; environment?: "test" | "live" }) {
+export function DpsSequenceCard({ companyId, canManage, environment, hideSeries = false }: { companyId: string; canManage: boolean; environment?: "test" | "live"; hideSeries?: boolean }) {
   const t = useTranslations("CompanyDetail.dps");
   const errorText = useApiErrorText();
   const [sequence, setSequence] = useState<DpsSequence | null>(null);
@@ -20,6 +20,9 @@ export function DpsSequenceCard({ companyId, canManage, environment }: { company
   const [saving, setSaving] = useState(false);
   const [checking, setChecking] = useState(false);
   const [check, setCheck] = useState<DpsNumberingCheck | null>(null);
+  const [seriesValue, setSeriesValue] = useState("");
+  const [seriesError, setSeriesError] = useState<string | null>(null);
+  const [seriesSaving, setSeriesSaving] = useState(false);
 
   useScrollToHash("numeracao");
 
@@ -44,6 +47,26 @@ export function DpsSequenceCard({ companyId, canManage, environment }: { company
       setError(errorText(e, t("invalid")));
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function saveSeries() {
+    setMessage(null);
+    const text = seriesValue.trim();
+    if (!/^([0-9]{1,4}|[0-8][0-9]{4})$/.test(text) || Number(text) < 1) return setSeriesError(t("seriesInvalid"));
+    setSeriesError(null);
+    setSeriesSaving(true);
+    try {
+      // The API refuses (DPS_SERIES_LOCKED) once the company used a number in the current series.
+      const next = await companies.setDpsSeries(companyId, text);
+      setSequence(next);
+      setSeriesValue("");
+      setCheck(null);
+      setMessage(t("seriesSaved", { series: next.series }));
+    } catch (e) {
+      setSeriesError(errorText(e, t("seriesInvalid")));
+    } finally {
+      setSeriesSaving(false);
     }
   }
 
@@ -93,6 +116,14 @@ export function DpsSequenceCard({ companyId, canManage, environment }: { company
             {(c) => <Input {...c} inputMode="numeric" placeholder={t("placeholder", { next: (sequence?.lastNumber ?? 0) + 1 })} value={value} onChange={(e) => setValue(e.target.value)} />}
           </Field>
           <Button type="submit" loading={saving}>{t("save")}</Button>
+        </form>
+      )}
+      {canManage && !hideSeries && (
+        <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); void saveSeries(); }}>
+          <Field label={t("seriesLabel")} hint={t("seriesHint")} error={seriesError ?? undefined} className="w-full max-w-xs">
+            {(c) => <Input {...c} inputMode="numeric" placeholder={sequence?.series ?? "1"} value={seriesValue} onChange={(e) => setSeriesValue(e.target.value)} />}
+          </Field>
+          <Button type="submit" variant="secondary" loading={seriesSaving}>{t("seriesSave")}</Button>
         </form>
       )}
       {canManage && (

@@ -1780,6 +1780,11 @@
     "stateRegistration": "State registration (IE)",
     "dps": {
       "title": "Note number (DPS)",
+      "seriesLabel": "Series (DPS)",
+      "seriesHint": "Only changes before the company's first note here. The new series starts at no. 1. Use a series different from the one the company uses in another system.",
+      "seriesSave": "Save series",
+      "seriesSaved": "Done. The series is now {series}.",
+      "seriesInvalid": "Invalid series. Enter a number from 1 to 99999.",
       "hint": "If you already issued notes on the government portal, enter the number of your next note so it does not repeat.",
       "current": "Next note in Corvo: no. {next} (series {series})",
       "none": "We have not issued any note here yet. The next one will be no. {next} (series {series}).",
