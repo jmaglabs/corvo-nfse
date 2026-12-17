@@ -2,17 +2,17 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import ProductsPage from "@/app/(dashboard)/app/products/page";
+import ProductsPage from "@/app/(dashboard)/app/companies/[id]/products/page";
 import type { ProductFavorite } from "@/lib/types";
 import messages from "@/messages/en.json";
 
-const mocks = vi.hoisted(() => ({ list: vi.fn(), remove: vi.fn(), companies: vi.fn() }));
+const mocks = vi.hoisted(() => ({ list: vi.fn(), remove: vi.fn() }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ id: "c1" }) }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ can: () => true, fiscalEnvironment: "test" }) }));
 vi.mock("@/lib/api", async (original) => {
   const api = await original<typeof import("@/lib/api")>();
   return {
     ...api,
-    collectAll: async () => mocks.companies(),
     productFavorites: { list: mocks.list, save: vi.fn(), remove: mocks.remove },
   };
 });
@@ -24,7 +24,6 @@ const renderPage = () => render(<NextIntlClientProvider locale="en" messages={me
 beforeEach(() => {
   localStorage.clear();
   mocks.list.mockReset(); mocks.remove.mockReset();
-  mocks.companies.mockResolvedValue([{ id: "c1", legalName: "Acme Ltda", tradeName: "Acme" }]);
   mocks.list.mockResolvedValue([product("p1", "Camiseta", "CAM-1"), product("p2", "Calça", "CAL-2")]);
 });
 afterEach(cleanup);

@@ -1,3 +1,5 @@
+import { parseCompanyPath } from "@/lib/company-scope";
+
 /**
  * Which permission opens each dashboard page. The API enforces the same permissions on every call;
  * this table only keeps the screens in step so a member is never sent to a page that would just fail.
@@ -37,13 +39,21 @@ export function isPlatformAdminPath(pathname: string): boolean {
   return path === "/app/admin" || path.startsWith("/app/admin/");
 }
 
-/** The permission a page needs, or null when every member may open it. */
+/** The permission a page needs, or null when every member may open it. A page inside a company needs what the same page outside one always needed. */
 export function permissionForPath(pathname: string): string | null {
+  const scoped = parseCompanyPath(pathname);
+  if (scoped) return scopedPermission(scoped.rest);
   const path = pathname.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
   for (const [prefix, permission] of ROUTE_PERMISSIONS) {
     if (path === prefix || path.startsWith(`${prefix}/`)) return permission;
   }
   return null;
+}
+
+/** The company's own pages: its notes and issuing follow the old pages' rules; the home and settings follow the companies' rule. */
+function scopedPermission(rest: string): string | null {
+  if (rest === "" || rest === "/settings") return permissionForPath("/app/companies");
+  return permissionForPath(`/app${rest}`);
 }
 
 /** True when the member may open the page. */

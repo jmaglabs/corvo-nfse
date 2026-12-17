@@ -48,7 +48,7 @@ describe("NfeSettingsForm", () => {
     const regime = screen.getByTestId("nfe-regime");
     expect(regime.textContent).toContain("Simples Nacional");
     expect(regime.querySelector("select, input")).toBeNull();
-    expect(regime.querySelector("a")?.getAttribute("href")).toBe("/app/companies/c1?tab=fiscal#fiscal");
+    expect(regime.querySelector("a")?.getAttribute("href")).toBe("/app/companies/c1/settings?tab=fiscal#fiscal");
     expect(screen.queryByText(/only for Simples Nacional and MEI/)).toBeNull();
   });
 

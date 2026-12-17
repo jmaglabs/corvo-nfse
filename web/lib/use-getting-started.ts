@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { certificates, companies, invoices } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { companyInvoicesHref, companySettingsHref } from "@/lib/company-scope";
 import { readFlag, writeFlag } from "@/lib/onboarding-flags";
 
 interface Facts { scope: string; companyId: string | null; hasCertificate: boolean; hasDps: boolean; established: boolean }
@@ -51,14 +52,15 @@ export function useGettingStarted(): GettingStarted | null {
 
   const current = facts?.scope === scope ? facts : null;
   if (!allowed || !current || current.established) return null;
-  const hasCompany = current.companyId !== null;
-  const skipFlag = hasCompany ? (`dpsSkipped:${current.companyId}` as const) : null;
+  const companyId = current.companyId;
+  const hasCompany = companyId !== null;
+  const skipFlag = hasCompany ? (`dpsSkipped:${companyId}` as const) : null;
   const dpsSkipped = skipFlag !== null && (skipped === skipFlag || readFlag(tenantId!, skipFlag));
   const steps = [
     { key: "company", done: hasCompany, href: "/app/companies?new=1" },
-    { key: "certificate", done: current.hasCertificate, href: hasCompany ? `/app/companies/${current.companyId}#certificado` : "/app/companies?new=1" },
-    { key: "dps", done: current.hasDps || dpsSkipped, href: hasCompany ? `/app/companies/${current.companyId}#numeracao` : "/app/companies?new=1" },
-    { key: "invoice", done: false, href: "/app/invoices/new" },
+    { key: "certificate", done: current.hasCertificate, href: companyId !== null ? companySettingsHref(companyId, "#certificado") : "/app/companies?new=1" },
+    { key: "dps", done: current.hasDps || dpsSkipped, href: companyId !== null ? companySettingsHref(companyId, "#numeracao") : "/app/companies?new=1" },
+    { key: "invoice", done: false, href: companyId !== null ? companyInvoicesHref(companyId, "/new") : "/app/invoices/new" },
   ] as const;
   const next = steps.find((s) => !s.done);
   if (!next) return null;

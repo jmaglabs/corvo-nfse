@@ -7,11 +7,16 @@ import { schedules as schedulesApi } from "@/lib/api";
 import type { ScheduleRun } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { companyHref } from "@/lib/company-scope";
 import { formatDay } from "@/components/schedules/schedule-list";
 
 /** The log of every attempt to run a schedule, newest first. */
-export function ScheduleRuns({ scheduleId, type = "nfse" }: { scheduleId: string; type?: "nfse" | "nfe" }) {
+export function ScheduleRuns({ scheduleId, type = "nfse", companyId }: { scheduleId: string; type?: "nfse" | "nfe"; companyId?: string }) {
   const t = useTranslations("Schedules.runs");
+  const noteHref = (invoiceId: string) => {
+    const rest = `/${type === "nfe" ? "nfe" : "invoices"}/${invoiceId}`;
+    return companyId ? companyHref(companyId, rest) : `/app${rest}`;
+  };
   const locale = useLocale();
   const [runs, setRuns] = useState<ScheduleRun[] | null>(null);
   const [next, setNext] = useState<string | null>(null);
@@ -58,7 +63,7 @@ export function ScheduleRuns({ scheduleId, type = "nfse" }: { scheduleId: string
             <span className="text-text-3">{t("ranOn", { date: formatDay(run.ranOn, locale) })}</span>
             <span className="text-text-3">{t("attempt", { n: run.attempt })}</span>
             {run.invoiceId ? (
-              <Link href={`/app/${type === "nfe" ? "nfe" : "invoices"}/${run.invoiceId}`} className="text-accent underline-offset-4 hover:underline">{t("viewNote")}</Link>
+              <Link href={noteHref(run.invoiceId)} className="text-accent underline-offset-4 hover:underline">{t("viewNote")}</Link>
             ) : (
               <span className="min-w-0 text-warn">{run.errorMessage ?? run.errorCode}</span>
             )}

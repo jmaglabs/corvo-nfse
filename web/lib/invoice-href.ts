@@ -1,4 +1,6 @@
 import type { Invoice } from "./types";
+import { companyHref } from "./company-scope";
 
-/** The detail page of a note: NFS-e under /app/invoices, NF-e and NFC-e under /app/nfe. */
-export const invoiceHref = (invoice: Pick<Invoice, "id" | "type">) => (invoice.type === "nfe" || invoice.type === "nfce" ? `/app/nfe/${invoice.id}` : `/app/invoices/${invoice.id}`);
+/** The detail page of a note, inside the company that issued it: NFS-e under /invoices, NF-e and NFC-e under /nfe. */
+export const invoiceHref = (invoice: Pick<Invoice, "id" | "type" | "companyId">) =>
+  companyHref(invoice.companyId, `/${invoice.type === "nfe" || invoice.type === "nfce" ? "nfe" : "invoices"}/${invoice.id}`);

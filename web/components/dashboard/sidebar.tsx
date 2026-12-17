@@ -18,6 +18,8 @@ import {
   X,
   type LucideIcon,
   Contact,
+  ArrowLeftRight,
+  ChevronLeft,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -29,6 +31,10 @@ import { useBillingEnabled } from "@/lib/deployment-config-context";
 import { CorvoLogo } from "@/components/ui/corvo-logo";
 import { NotesBalance } from "@/components/dashboard/notes-balance";
 import { SidebarHelp } from "@/components/support/support-contacts";
+import { useCompanyScope } from "@/lib/company-context";
+import { companyHref } from "@/lib/company-scope";
+import { maskCnpj } from "@/lib/masks";
+import type { Company } from "@/lib/types";
 
 interface NavItem {
   key: string;
@@ -36,13 +42,23 @@ interface NavItem {
   icon: LucideIcon;
 }
 
+/** The account: the companies, who may do what, and what is shared by all of them. Notes are not here: each company has its own. */
 const navMain: NavItem[] = [
   { key: "Sidebar.nav.overview", href: "/app", icon: LayoutDashboard },
   { key: "Sidebar.nav.companies", href: "/app/companies", icon: Building2 },
-  { key: "Sidebar.nav.invoices", href: "/app/invoices", icon: FileText },
-  { key: "Sidebar.nav.nfe", href: "/app/nfe", icon: Package },
   { key: "Sidebar.nav.customers", href: "/app/customers", icon: Contact },
 ];
+
+/** Inside a company: only that company's pages. */
+function companyNav(company: Company | null, companyId: string): NavItem[] {
+  const base = companyHref(companyId);
+  return [
+    { key: "Sidebar.company.overview", href: base, icon: LayoutDashboard },
+    ...(company?.issuesNfse ?? true ? [{ key: "Sidebar.nav.invoices", href: `${base}/invoices`, icon: FileText }] : []),
+    ...(company?.issuesNfe ?? true ? [{ key: "Sidebar.nav.nfe", href: `${base}/nfe`, icon: Package }] : []),
+    { key: "Sidebar.company.settings", href: `${base}/settings`, icon: Settings },
+  ];
+}
 
 const navAccount: NavItem[] = [
   { key: "Sidebar.nav.integrations", href: "/app/integrations", icon: Plug },
@@ -91,7 +107,10 @@ export function Sidebar({ activePath, open, onClose, closeButtonRef }: SidebarPr
     };
   }, [canViewBilling, tenantId]);
 
-  const isActive = (href: string) => (href === "/app" ? activePath === "/app" : activePath.startsWith(href));
+  const scope = useCompanyScope();
+  const inCompany = scope.companyId !== null;
+  const companyRoot = scope.companyId ? companyHref(scope.companyId) : null;
+  const isActive = (href: string) => (href === "/app" || href === companyRoot ? activePath === href : activePath === href || activePath.startsWith(`${href}/`));
 
   const renderItem = ({ key, href, icon: Icon }: NavItem) => {
     // Same table as the page guard: the menu never shows a page the member cannot open.
@@ -144,13 +163,34 @@ export function Sidebar({ activePath, open, onClose, closeButtonRef }: SidebarPr
       </div>
 
       <nav aria-label={t("Common.mainNavigation")} className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto">
-        <ul className="flex flex-col gap-0.5">{navMain.map(renderItem)}</ul>
-        <div className="flex flex-col gap-1">
-          <p className="eyebrow px-3 py-1 text-text-5">{t("Sidebar.account")}</p>
-          <ul className="flex flex-col gap-0.5">{navAccount.map(renderItem)}</ul>
-        </div>
-        <SidebarHelp onNavigate={onClose} />
-        {isPlatformAdmin && <ul className="flex flex-col gap-0.5">{renderItem(navAdmin)}</ul>}
+        {inCompany ? (
+          <>
+            <div className="flex flex-col gap-2 rounded-[10px] border border-border bg-surface px-3 py-3" data-testid="company-card">
+              <p className="eyebrow text-text-5">{t("Sidebar.company.label")}</p>
+              <p className="break-words text-[14.5px] font-medium leading-snug text-text">{scope.company ? scope.company.tradeName || scope.company.legalName : t("Common.loading")}</p>
+              {scope.company && <p className="font-mono text-[12px] text-text-3">{maskCnpj(scope.company.taxId)}</p>}
+              <Link href="/app/companies" onClick={onClose} className="inline-flex min-h-8 items-center gap-1.5 text-[13px] text-accent hover:underline">
+                <ArrowLeftRight size={13} aria-hidden />
+                {t("Sidebar.company.switch")}
+              </Link>
+            </div>
+            <ul className="flex flex-col gap-0.5">{companyNav(scope.company, scope.companyId).map(renderItem)}</ul>
+            <Link href="/app" onClick={onClose} className="mt-auto inline-flex min-h-9 items-center gap-1.5 px-3 text-[13px] text-text-3 hover:text-text">
+              <ChevronLeft size={14} aria-hidden />
+              {t("Sidebar.company.backToAccount")}
+            </Link>
+          </>
+        ) : (
+          <>
+            <ul className="flex flex-col gap-0.5">{navMain.map(renderItem)}</ul>
+            <div className="flex flex-col gap-1">
+              <p className="eyebrow px-3 py-1 text-text-5">{t("Sidebar.account")}</p>
+              <ul className="flex flex-col gap-0.5">{navAccount.map(renderItem)}</ul>
+            </div>
+            <SidebarHelp onNavigate={onClose} />
+            {isPlatformAdmin && <ul className="flex flex-col gap-0.5">{renderItem(navAdmin)}</ul>}
+          </>
+        )}
       </nav>
 
       {!billingEnabled && (

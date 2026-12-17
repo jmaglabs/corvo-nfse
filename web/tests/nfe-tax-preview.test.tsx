@@ -153,7 +153,7 @@ describe("NF-e tax preview", () => {
     await calc();
     expect(screen.getByTestId("tax-preview").textContent).toContain("CSOSN 101 needs the credit rate (pCredSN)");
     // A link to the company NF-e settings, and the emission stays on.
-    expect(screen.getByRole("link", { name: "Open the company NF-e settings" }).getAttribute("href")).toBe("/app/companies/c1");
+    expect(screen.getByRole("link", { name: "Open the company NF-e settings" }).getAttribute("href")).toBe("/app/companies/c1/settings#nfe");
     expect((screen.getByRole("button", { name: "Issue NF-e" }) as HTMLButtonElement).disabled).toBe(false);
   });
 });

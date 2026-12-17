@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { companies as companiesApi, schedules as schedulesApi } from "@/lib/api";
 import type { InvoiceSchedule } from "@/lib/types";
 import { useAuth } from "@/lib/auth";
+import { companyHref } from "@/lib/company-scope";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -17,7 +18,7 @@ import { ScheduleForm } from "@/components/schedules/schedule-form";
 import { useScheduleActions } from "@/components/schedules/use-schedule-actions";
 
 /** The recurring and scheduled notes: what will run, when, and the controls (shown under the "Agendadas" filter of the notes list). */
-export function SchedulePanel() {
+export function SchedulePanel({ companyId }: { companyId?: string } = {}) {
   const t = useTranslations("Schedules");
   const tc = useTranslations("Common");
   const { can } = useAuth();
@@ -30,16 +31,17 @@ export function SchedulePanel() {
 
   useEffect(() => {
     const controller = new AbortController();
-    Promise.all([schedulesApi.list({ limit: 200 }, controller.signal), companiesApi.list({ limit: 100 }, controller.signal).catch(() => null)])
+    Promise.all([schedulesApi.list({ limit: 200 }, controller.signal), (companyId ? companiesApi.get(companyId, controller.signal).then((company) => ({ items: [company] })) : companiesApi.list({ limit: 100 }, controller.signal)).catch(() => null)])
       .then(([schedules, companies]) => {
         if (controller.signal.aborted) return;
-        setItems(schedules.items);
-        setNames(Object.fromEntries((companies?.items ?? []).map((c) => [c.id, c.tradeName || c.legalName])));
+        // Inside a company only its own schedules are shown, and only it can be picked in the form.
+        setItems(companyId ? schedules.items.filter((item) => item.companyId === companyId) : schedules.items);
+        setNames(Object.fromEntries((companies?.items ?? []).filter((c) => !companyId || c.id === companyId).map((c) => [c.id, c.tradeName || c.legalName])));
         setFailed(false);
       })
       .catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
-  }, []);
+  }, [companyId]);
 
   const replace = useCallback((next: InvoiceSchedule) => setItems((rows) => (rows ?? []).map((row) => (row.id === next.id ? next : row))), []);
 
@@ -77,7 +79,7 @@ export function SchedulePanel() {
           renderExtra={(s) => (
             <>
               {canManageType(s.type) && (s.status === "active" || s.status === "paused") && <Button variant="ghost" onClick={() => setForm({ schedule: s })}>{t("actions.edit")}</Button>}
-              <Link href={`/app/schedules/${s.id}`} className="btn btn-ghost">{t("actions.details")}</Link>
+              <Link href={companyHref(s.companyId, `/schedules/${s.id}`)} className="btn btn-ghost">{t("actions.details")}</Link>
             </>
           )}
         />

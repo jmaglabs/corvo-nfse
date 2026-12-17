@@ -83,7 +83,7 @@ describe("creating a company: optional NF-e / NFC-e step", () => {
     fireEvent.change(screen.getByLabelText(/State registration/), { target: { value: "123" } });
     create();
     await screen.findByText(/The company was created, but we could not save the NF-e data/);
-    expect(screen.getByRole("link", { name: "Open the company" }).getAttribute("href")).toBe("/app/companies/company-9#nfe");
+    expect(screen.getByRole("link", { name: "Open the company" }).getAttribute("href")).toBe("/app/companies/company-9/settings#nfe");
     expect(screen.getByText("certificate-upload")).toBeTruthy();
   });
 

@@ -2,13 +2,13 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import ImportPage from "@/app/(dashboard)/app/invoices/import/page";
+import ImportPage from "@/app/(dashboard)/app/companies/[id]/invoices/import/page";
 import type { ImportJob } from "@/lib/types";
 import messages from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({ replace: vi.fn(), id: null as string | null, job: null as ImportJob | null, error: null as unknown, refresh: vi.fn(), canIssue: true, started: undefined as undefined | ((s: unknown) => void), review: undefined as undefined | Record<string, () => void> }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace }), useSearchParams: () => new URLSearchParams(mocks.id ? `id=${mocks.id}` : "") }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace }), useParams: () => ({ id: "c1" }), useSearchParams: () => new URLSearchParams(mocks.id ? `id=${mocks.id}` : "") }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ can: (p: string) => p === "nfse.invoices.issue" && mocks.canIssue }) }));
 vi.mock("@/lib/use-import", () => ({ useImport: () => ({ job: mocks.job, error: mocks.error, refresh: mocks.refresh }) }));
 vi.mock("@/components/imports/import-upload", () => ({ ImportUpload: ({ onStarted }: { onStarted: (s: unknown) => void }) => { mocks.started = onStarted; return <p>upload step</p>; } }));
@@ -30,9 +30,9 @@ describe("import page", () => {
     expect(screen.getByText("upload step")).toBeTruthy();
     expect(screen.getByText("recent imports")).toBeTruthy();
     expect(screen.getByText("pending banner")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /back to invoices/i }).getAttribute("href")).toBe("/app/invoices");
+    expect(screen.getByRole("link", { name: /back to invoices/i }).getAttribute("href")).toBe("/app/companies/c1/invoices");
     mocks.started?.({ id: "i1", status: "processing", duplicateOf: "old" });
-    expect(mocks.replace).toHaveBeenCalledWith("/app/invoices/import?id=i1");
+    expect(mocks.replace).toHaveBeenCalledWith("/app/companies/c1/invoices/import?id=i1");
   });
 
   it("shows the screen that matches the import status", () => {
@@ -49,13 +49,13 @@ describe("import page", () => {
     mocks.id = "i1"; mocks.job = job("failed", "ERROR_IMPORT_TOO_MANY_ROWS"); show();
     expect(screen.getByText(/more than 2,000 rows/i)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /upload another spreadsheet/i }));
-    expect(mocks.replace).toHaveBeenCalledWith("/app/invoices/import");
+    expect(mocks.replace).toHaveBeenCalledWith("/app/companies/c1/invoices/import");
   });
 
   it("goes back to the upload after discarding, and to progress after issuing", async () => {
     mocks.id = "i1"; mocks.job = job("ready"); show();
     mocks.review?.onDiscarded?.();
-    expect(mocks.replace).toHaveBeenCalledWith("/app/invoices/import");
+    expect(mocks.replace).toHaveBeenCalledWith("/app/companies/c1/invoices/import");
     mocks.review?.onEmitted?.();
     await waitFor(() => expect(mocks.refresh).toHaveBeenCalled());
   });
@@ -64,7 +64,7 @@ describe("import page", () => {
     mocks.id = "gone"; mocks.error = new Error("not found"); show();
     expect(screen.getByRole("alert")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /upload another spreadsheet/i }));
-    expect(mocks.replace).toHaveBeenCalledWith("/app/invoices/import");
+    expect(mocks.replace).toHaveBeenCalledWith("/app/companies/c1/invoices/import");
   });
 
   it("keeps the progress on screen when a read fails while an import is running", () => {

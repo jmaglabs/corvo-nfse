@@ -30,7 +30,7 @@ async function countCsvRows(file: File): Promise<number | null> {
 }
 
 /** Step one: drop or pick the spreadsheet (and, if wanted, the company that issues the rows without a CNPJ). */
-export function ImportUpload({ onStarted }: { onStarted: (start: ImportStart) => void }) {
+export function ImportUpload({ onStarted, companyId: fixedCompanyId }: { onStarted: (start: ImportStart) => void; /** Set inside a company environment: the notes are always issued by that company. */ companyId?: string }) {
   const t = useTranslations("Imports");
   const input = useRef<HTMLInputElement>(null);
   const inFlight = useRef(false);
@@ -44,10 +44,11 @@ export function ImportUpload({ onStarted }: { onStarted: (start: ImportStart) =>
   const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
+    if (fixedCompanyId) return;
     const abort = new AbortController();
     companies.list({ limit: 100 }, abort.signal).then((page) => setOptions(page.items)).catch(() => undefined);
     return () => abort.abort();
-  }, []);
+  }, [fixedCompanyId]);
 
   const pick = (next: File | null) => {
     const token = ++pickToken.current;
@@ -82,7 +83,7 @@ export function ImportUpload({ onStarted }: { onStarted: (start: ImportStart) =>
     if (!file || inFlight.current) return;
     inFlight.current = true; setBusy(true); setError(null);
     try {
-      onStarted(await imports.start(file, companyId || undefined));
+      onStarted(await imports.start(file, fixedCompanyId || companyId || undefined));
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : t("upload.failed"));
     } finally {
@@ -124,14 +125,14 @@ export function ImportUpload({ onStarted }: { onStarted: (start: ImportStart) =>
         <p className="text-[12.5px] text-text-4">{t("upload.dropHint")}</p>
       </div>
 
-      <Field label={t("upload.companyLabel")} hint={t("upload.companyHint")}>
+      {!fixedCompanyId && <Field label={t("upload.companyLabel")} hint={t("upload.companyHint")}>
         {(control) => (
           <Select {...control} value={companyId} onChange={(event) => setCompanyId(event.target.value)}>
             <option value="">{t("upload.companyAuto")}</option>
             {options.map((company) => <option key={company.id} value={company.id}>{company.legalName}</option>)}
           </Select>
         )}
-      </Field>
+      </Field>}
 
       {error && <p role="alert" className="text-[13px] text-danger">{error}</p>}
       <div className="flex flex-wrap items-center justify-between gap-3">

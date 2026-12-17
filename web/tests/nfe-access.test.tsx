@@ -54,8 +54,10 @@ describe("route permissions of the NF-e pages", () => {
 describe("menu", () => {
   const renderMenu = (role: Role) => { state.role = role; render(wrap(<Sidebar activePath="/app" open onClose={() => undefined} />)); return links(); };
 
-  it("shows NF-e to every account whose role may view it", () => {
-    expect(renderMenu("admin")).toContain("/app/nfe");
+  it("keeps notes out of the account menu: each company has its own", () => {
+    const links = renderMenu("admin");
+    expect(links).not.toContain("/app/nfe");
+    expect(links).not.toContain("/app/invoices");
   });
 });
 

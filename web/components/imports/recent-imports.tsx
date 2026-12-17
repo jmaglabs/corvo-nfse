@@ -8,12 +8,13 @@ import { useAuth } from "@/lib/auth";
 import type { ImportJob } from "@/lib/types";
 import type { RecentImportsState } from "@/lib/use-recent-imports";
 import { useBillingEnabled } from "@/lib/deployment-config-context";
+import { companyInvoicesHref } from "@/lib/company-scope";
 import { cn } from "@/lib/utils";
 
-const href = (job: ImportJob) => `/app/invoices/import?id=${encodeURIComponent(job.id)}`;
+const href = (job: ImportJob, companyId?: string) => `${companyId ? companyInvoicesHref(companyId, "/import") : "/app/invoices/import"}?id=${encodeURIComponent(job.id)}`;
 
 /** On top of the upload: imports that stopped for lack of credits, with the way back in. */
-export function PendingCreditsBanner({ recent }: { recent: RecentImportsState }) {
+export function PendingCreditsBanner({ recent, companyId }: { recent: RecentImportsState; companyId?: string }) {
   const t = useTranslations("Imports");
   const locale = useLocale();
   const billingEnabled = useBillingEnabled();
@@ -31,13 +32,13 @@ export function PendingCreditsBanner({ recent }: { recent: RecentImportsState })
           <p className="mt-0.5 text-[13.5px] text-text-3">{t("recent.pendingHint", { notes, amount: money })}</p>
         </div>
       </div>
-      <Link href={href(waiting[0]!)} className="btn btn-accent">{t("recent.continue")}</Link>
+      <Link href={href(waiting[0]!, companyId)} className="btn btn-accent">{t("recent.continue")}</Link>
     </section>
   );
 }
 
 /** Earlier imports of this environment, always visible, so one can be reopened later. */
-export function RecentImports({ recent }: { recent: RecentImportsState }) {
+export function RecentImports({ recent, companyId }: { recent: RecentImportsState; companyId?: string }) {
   const t = useTranslations("Imports");
   const locale = useLocale();
   const { fiscalEnvironment } = useAuth();
@@ -79,7 +80,7 @@ export function RecentImports({ recent }: { recent: RecentImportsState }) {
                   <p className="text-[12.5px] text-text-3">{date.format(new Date(job.createdAt))} · {summary(job)}</p>
                   {waiting > 0 && <p className="mt-0.5 text-[12.5px] font-medium text-text">{t("recent.waiting", { count: waiting })}</p>}
                 </div>
-                <Link href={href(job)} className={cn("btn btn-sm", waiting > 0 ? "btn-accent" : "btn-secondary")}>
+                <Link href={href(job, companyId)} className={cn("btn btn-sm", waiting > 0 ? "btn-accent" : "btn-secondary")}>
                   {waiting > 0 ? t("recent.continue") : t("recent.open")}
                 </Link>
               </li>

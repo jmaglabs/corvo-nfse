@@ -2,13 +2,13 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import InvoiceDetailPage from "@/app/(dashboard)/app/invoices/[id]/page";
+import InvoiceDetailPage from "@/app/(dashboard)/app/companies/[id]/invoices/[invoiceId]/page";
 import type { Invoice } from "@/lib/types";
 import messages from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), events: vi.fn(() => [] as unknown[]) }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
-vi.mock("next/navigation", () => ({ useParams: () => ({ id: "inv-1" }), useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ id: "c1", invoiceId: "inv-1" }), useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/ui/toast", () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ can: () => true }) }));
 vi.mock("@/lib/api", () => ({ invoices: { get: mocks.get, events: vi.fn() }, webhooks: { deliveries: async () => ({ items: [], hasMore: false, nextCursor: null }) }, collectAll: async () => mocks.events() }));
@@ -18,7 +18,7 @@ afterEach(() => { cleanup(); mocks.get.mockReset(); mocks.events.mockReset(); mo
 const t = messages.InvoiceDetail;
 const invoice = (over: Partial<Invoice> = {}) =>
   ({
-    id: "inv-1", status: "cancelled", amount: 1000, customerName: "Consumidor", customerTaxId: "14780306000112", externalId: null,
+    id: "inv-1", companyId: "c1", status: "cancelled", amount: 1000, customerName: "Consumidor", customerTaxId: "14780306000112", externalId: null,
     competenceDate: "2026-10-19T00:00:00.000Z", serviceDescription: "Consultoria em marketing", serviceSnapshot: { code: "100901", municipalityCode: "3525003" },
     authorizedAt: "2026-10-19T12:00:00.000Z", cancellationReason: "issue_error", cancellationDescription: "Estorno do serviço prestado", ...over,
   }) as unknown as Invoice;

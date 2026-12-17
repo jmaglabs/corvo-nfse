@@ -3,19 +3,19 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CompanyForm } from "@/components/dashboard/company-form";
-import NewInvoicePage from "@/app/(dashboard)/app/invoices/new/page";
+import NewInvoicePage from "@/app/(dashboard)/app/companies/[id]/invoices/new/page";
 import { ApiError } from "@/lib/api";
 import { companySetup } from "@/lib/company-setup";
 import type { Company } from "@/lib/types";
 import messages from "@/messages/en.json";
 
-const mocks = vi.hoisted(() => ({ environment: "test" as "test" | "live", list: vi.fn(), create: vi.fn(), schedule: vi.fn(), push: vi.fn(), findCustomer: vi.fn() }));
+const mocks = vi.hoisted(() => ({ environment: "test" as "test" | "live", list: vi.fn(), get: vi.fn(), params: { id: "company-1" }, create: vi.fn(), schedule: vi.fn(), push: vi.fn(), findCustomer: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ can: () => false, fiscalEnvironment: mocks.environment }) }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push, back: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push, back: vi.fn() }), useParams: () => mocks.params }));
 vi.mock("@/lib/api", async (original) => {
   const actual = await original<typeof import("@/lib/api")>();
   // The Receita lookup is down in these tests: the wizard falls back to typing the company by hand.
-  return { ...actual, cnpj: { lookup: () => Promise.reject(new actual.ApiError(503, "down", "CNPJ_LOOKUP_UNAVAILABLE")) }, companies: { list: mocks.list }, invoices: { create: mocks.create }, schedules: { create: mocks.schedule }, customers: { find: mocks.findCustomer } };
+  return { ...actual, cnpj: { lookup: () => Promise.reject(new actual.ApiError(503, "down", "CNPJ_LOOKUP_UNAVAILABLE")) }, companies: { list: mocks.list, get: mocks.get }, invoices: { create: mocks.create }, schedules: { create: mocks.schedule }, customers: { find: mocks.findCustomer } };
 });
 
 const company: Company = {
@@ -45,15 +45,15 @@ async function reachFiscal() {
   fireEvent.click(screen.getByRole("button", { name: "Continue" }));
   fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 }
-async function prepareInvoice() {
+async function prepareInvoice(legalName = company.legalName) {
   renderUI(<NewInvoicePage />);
-  await waitFor(() => expect(screen.getByRole("option", { name: company.legalName })).toBeTruthy());
+  await waitFor(() => expect(screen.getByRole("option", { name: legalName })).toBeTruthy());
   fill("CPF or CNPJ", "52998224725"); fill("Name /", "Test customer"); fill("Service description", "Software development"); fill("Total amount", "19900");
   fireEvent.click(screen.getByRole("checkbox", { name: new RegExp(messages.Invoices.sendEmail.label) }));
 }
 beforeEach(() => {
-  mocks.environment = "test"; mocks.list.mockReset(); mocks.create.mockReset(); mocks.schedule.mockReset(); mocks.push.mockReset(); mocks.findCustomer.mockReset(); mocks.findCustomer.mockResolvedValue(null);
-  mocks.list.mockResolvedValue({ items: [company], hasMore: false, nextCursor: null }); mocks.create.mockResolvedValue({ id: "invoice-1" }); mocks.schedule.mockResolvedValue({ id: "schedule-1" });
+  mocks.environment = "test"; mocks.list.mockReset(); mocks.get.mockReset(); mocks.params.id = "company-1"; mocks.create.mockReset(); mocks.schedule.mockReset(); mocks.push.mockReset(); mocks.findCustomer.mockReset(); mocks.findCustomer.mockResolvedValue(null);
+  mocks.list.mockResolvedValue({ items: [company], hasMore: false, nextCursor: null }); mocks.get.mockResolvedValue(company); mocks.create.mockResolvedValue({ id: "invoice-1" }); mocks.schedule.mockResolvedValue({ id: "schedule-1" });
   HTMLElement.prototype.scrollIntoView = vi.fn();
 });
 afterEach(cleanup);
@@ -206,7 +206,7 @@ describe("Invoice company defaults", () => {
     await waitFor(() => expect(mocks.create).toHaveBeenCalledOnce());
     const payload = JSON.parse(JSON.stringify(mocks.create.mock.calls[0][0]));
     expect(payload.companyTaxId).toBe(company.taxId); expect(payload).not.toHaveProperty("companyId");
-    expect(payload.service).toEqual({ description: "Software development" }); expect(mocks.push).toHaveBeenCalledWith("/app/invoices/invoice-1");
+    expect(payload.service).toEqual({ description: "Software development" }); expect(mocks.push).toHaveBeenCalledWith("/app/companies/company-1/invoices/invoice-1");
   });
   it("supports explicit per-invoice service and location overrides", async () => {
     await prepareInvoice(); chooseService("010201"); fill("Service location IBGE", "3304557");
@@ -232,15 +232,15 @@ describe("Invoice company defaults", () => {
   it("remembers the NBS per company: the same service code in another company does not bring it", async () => {
     window.localStorage.clear();
     const other: Company = { ...company, id: "company-2", legalName: "Other LTDA", taxId: "27125453000109" };
-    mocks.list.mockResolvedValue({ items: [company, other], hasMore: false, nextCursor: null });
     await prepareInvoice(); fill("NBS code", "122051900");
     fireEvent.click(screen.getByRole("button", { name: "Issue NFS-e" }));
     await waitFor(() => expect(mocks.create).toHaveBeenCalledOnce());
     cleanup(); mocks.create.mockClear();
     await prepareInvoice();
     await waitFor(() => expect(field("NBS code").value).toBe("122051900"));
-    // Another company with the same default service code (010101): nothing recalled, and nothing sent.
-    fireEvent.change(screen.getByLabelText(/^Issuing company/i), { target: { value: "company-2" } });
+    // Another company's environment with the same default service code (010101): nothing recalled, and nothing sent.
+    cleanup(); mocks.create.mockClear(); mocks.params.id = "company-2"; mocks.get.mockResolvedValue(other);
+    await prepareInvoice(other.legalName);
     expect(field("NBS code").value).toBe("");
     fireEvent.click(screen.getByRole("button", { name: "Issue NFS-e" }));
     await waitFor(() => expect(mocks.create).toHaveBeenCalledOnce());
@@ -255,7 +255,7 @@ describe("Invoice company defaults", () => {
     await waitFor(() => expect(field("NBS code").getAttribute("aria-invalid")).toBe("true"));
   });
   it("falls back to LC 116 item 10.09 (100901) when the company has no default service code", async () => {
-    mocks.list.mockResolvedValue({ items: [{ ...company, defaultServiceCode: undefined }], hasMore: false, nextCursor: null });
+    mocks.get.mockResolvedValue({ ...company, defaultServiceCode: undefined });
     await prepareInvoice();
     expect(screen.getByText(/we use 100901/)).toBeTruthy();
     const issue = screen.getByRole("button", { name: "Issue NFS-e" }) as HTMLButtonElement; expect(issue.disabled).toBe(false);
@@ -287,7 +287,7 @@ describe("Invoice company defaults", () => {
     expect(key).toBe(`${mocks.create.mock.calls[0][1]}:recurrence`);
     expect(body).toMatchObject({ companyId: company.id, amount: 199, options: { type: "RECURRING", recurrence: { frequency: "WEEKLY" } } });
     expect(body.competenceDate > new Date().toLocaleDateString("sv-SE")).toBe(true);
-    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/app/invoices/invoice-1"));
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/app/companies/company-1/invoices/invoice-1"));
   });
   it("explains a missing Simples rate in the user's language and links to the company, never the API's English", async () => {
     mocks.create.mockRejectedValueOnce(new ApiError(422, "Request validation failed", "ERROR_VALIDATION", undefined, [{ field: "simplesRate", code: "ERROR_SIMPLES_RATE_REQUIRED", message: "The company's Simples Nacional rate is required to issue (set simplesRate with PATCH /companies/x)" }]));
@@ -295,7 +295,7 @@ describe("Invoice company defaults", () => {
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain(messages.ApiErrors.simples_rate_required);
     expect(alert.textContent).not.toContain("PATCH");
-    expect(within(alert).getByRole("link", { name: messages.Invoices.fields.openCompany }).getAttribute("href")).toBe(`/app/companies/${company.id}`);
+    expect(within(alert).getByRole("link", { name: messages.Invoices.fields.openCompany }).getAttribute("href")).toBe(`/app/companies/${company.id}/settings`);
   });
   it("shows the translated text of a top-level error that has no field", async () => {
     mocks.create.mockRejectedValueOnce(new ApiError(402, "Insufficient credits", "ERROR_INSUFFICIENT_CREDITS"));
@@ -338,20 +338,15 @@ describe("Invoice company defaults", () => {
     expect((screen.getByRole("button", { name: "Issue NFS-e" }) as HTMLButtonElement).disabled).toBe(false);
   });
   it("does not let an override conceal a missing issuer municipality", async () => {
-    mocks.list.mockResolvedValue({ items: [{ ...company, municipalityCode: undefined, setupGaps: ["municipality_code"] }], hasMore: false, nextCursor: null });
+    mocks.get.mockResolvedValue({ ...company, municipalityCode: undefined, setupGaps: ["municipality_code"] });
     await prepareInvoice(); fill("Service location IBGE", "3304557");
     expect((screen.getByRole("button", { name: "Issue NFS-e" }) as HTMLButtonElement).disabled).toBe(true); expect(mocks.create).not.toHaveBeenCalled();
   });
-  it("loads more companies by cursor and resets overrides when changing issuer", async () => {
-    mocks.list.mockResolvedValueOnce({ items: [company], hasMore: true, nextCursor: "company-next" }).mockResolvedValueOnce({ items: [{ ...company, id: "company-2", legalName: "Second company", taxId: "41834687000148", municipalityCode: "3304557", defaultServiceCode: "010201" }], hasMore: false, nextCursor: null });
-    await prepareInvoice(); chooseService("010601"); fill("Service location IBGE", "3550308");
-    fireEvent.click(screen.getByRole("button", { name: "Load more companies" }));
-    await waitFor(() => expect(screen.getByRole("option", { name: "Second company" })).toBeTruthy());
-    expect(mocks.list).toHaveBeenLastCalledWith({ limit: 100, cursor: "company-next" });
-    fireEvent.change(field("Issuing company"), { target: { value: "company-2" } });
-    expect((screen.getByRole("combobox", { name: /Default service code|Tax code/i }) as HTMLInputElement).value).toBe(""); expect(field("Service location IBGE").value).toBe("");
-    fireEvent.click(screen.getByRole("button", { name: "Issue NFS-e" }));
-    await waitFor(() => expect(mocks.create).toHaveBeenCalledOnce()); expect(mocks.create.mock.calls[0][0].companyTaxId).toBe("41834687000148");
+  it("is locked to the company of the address: it cannot be changed from the form", async () => {
+    await prepareInvoice();
+    expect((field("Issuing company") as unknown as HTMLSelectElement).disabled).toBe(true);
+    expect(mocks.get).toHaveBeenCalledWith("company-1");
+    expect(screen.queryByRole("button", { name: "Load more companies" })).toBeNull();
   });
 });
 

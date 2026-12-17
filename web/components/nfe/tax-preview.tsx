@@ -8,6 +8,7 @@ import { calculateNfeTaxes, type NfeItemInput, type NfeKind, type TaxPreview, ty
 import { ApiError } from "@/lib/api";
 import { apiErrorMessage, errorCodeKey } from "@/lib/api-errors";
 import { useAuth } from "@/lib/auth";
+import { companySettingsHref } from "@/lib/company-scope";
 import { MeiLimitNotice } from "@/components/companies/mei-limit-notice";
 import { isMeiWarningCode } from "@/lib/mei-limit";
 
@@ -88,7 +89,7 @@ export function TaxResults({ calculation, items }: { calculation: TaxCalculation
   if (!error && !result) return null;
   return (
     <div data-testid="tax-preview" className="flex flex-col gap-3">
-      {error && <p role="alert" className="text-[12.5px] text-danger">{error}{pcredMissing && companyId && <> <Link href={`/app/companies/${companyId}`} className="underline">{t("pcredLink")}</Link></>}</p>}
+      {error && <p role="alert" className="text-[12.5px] text-danger">{error}{pcredMissing && companyId && <> <Link href={companySettingsHref(companyId, "#nfe")} className="underline">{t("pcredLink")}</Link></>}</p>}
       {result && (stale
         ? <p role="status" className="text-[12.5px] text-text-4">{ts("stale")}</p>
         : <section aria-label={t("title")} className="flex flex-col gap-3 rounded-[10px] border border-border-soft p-3.5 text-[13px]">

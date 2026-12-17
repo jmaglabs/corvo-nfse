@@ -1,9 +1,9 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { collectAll, companies as companiesApi } from "@/lib/api";
+import { companies as companiesApi } from "@/lib/api";
 import { getNfe, type NfeDocument, type NfeKind } from "@/lib/nfe";
 import { emptyForm, fromDocument, type NfeFormState } from "@/lib/nfe-form";
 import { emptyNfceForm, fromNfceDocument } from "@/lib/nfce-form";
@@ -24,6 +24,7 @@ export default function NewNfePage() {
  * a new one. The chooser lets the person pick one; `?type=nfce` opens on the sale.
  */
 function NewNfe() {
+  const { id: scopeId } = useParams<{ id: string }>();
   const t = useTranslations("Nfe.new");
   const tc = useTranslations("Nfe.consumer");
   const apiError = useApiErrorText();
@@ -40,11 +41,12 @@ function NewNfe() {
   useEffect(() => {
     const abort = new AbortController();
     Promise.all([
-      collectAll((cursor) => companiesApi.list({ cursor, limit: 100 }, abort.signal)),
+      companiesApi.get(scopeId, abort.signal).then((company) => [company]),
       sourceId ? getNfe(sourceId, abort.signal) : Promise.resolve(null),
     ])
       .then(([rows, found]) => {
         if (abort.signal.aborted) return;
+        if (found && found.companyId !== scopeId) { setError(t("failed")); return; }
         setCompanies(rows);
         setDoc(found);
         setLoaded(true);
@@ -52,12 +54,12 @@ function NewNfe() {
       .catch((cause) => { if (!abort.signal.aborted) setError(apiError(cause, t("failed"))); });
     return () => abort.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the texts change with the language, not with the data
-  }, [sourceId]);
+  }, [sourceId, scopeId]);
 
   // The kind is a fact of the note being fixed; otherwise the person chooses.
   const kind: NfeKind = doc ? doc.type : chosen;
   const chooser = !sourceId;
-  const only = companies && companies.length === 1 ? companies[0].id : "";
+  const only = scopeId;
   const nfeInitial: NfeFormState | null = loaded ? (doc && doc.type === "nfe" ? fromDocument(doc) : emptyForm(only)) : null;
   const title = kind === "nfce"
     ? (resubmitId ? tc("resubmitTitle") : copyId ? tc("copyTitle") : tc("title"))

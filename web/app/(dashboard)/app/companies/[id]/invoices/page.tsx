@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { AlertTriangle, FileSpreadsheet, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { invoices as invoicesApi } from "@/lib/api";
@@ -22,6 +22,7 @@ import { PendingSalesPanel } from "@/components/dashboard/integrations/pending-s
 import { usePendingSales } from "@/lib/use-pending-sales";
 import { InvoicePackageButton } from "@/components/invoices/invoice-package-button";
 import { Select } from "@/components/ui/select";
+import { companyInvoicesHref } from "@/lib/company-scope";
 
 const FILTERS = ["all", "scheduled", "authorized", "processing", "manual_review", "rejected", "cancelled", "sales"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -37,6 +38,8 @@ function InvoicesList() {
   const { can } = useAuth();
   const tCommon = useTranslations("Common");
   const params = useSearchParams();
+  // The company comes from the address: this page only ever lists, and issues for, this one.
+  const { id: companyId } = useParams<{ id: string }>();
   const [filter, setFilter] = useState<Filter>(() => { const asked = params.get("filter"); return FILTERS.includes(asked as Filter) ? (asked as Filter) : "all"; });
   // Where the note came from is filtered by the API, so older pages are not missed either.
   const [origin, setOrigin] = useState<InvoiceOriginKind | "">("");
@@ -44,12 +47,12 @@ function InvoicesList() {
   // Manual review is read from the API so older invoices waiting for a decision are not missed.
   const reviewing = filter === "manual_review";
   const { items: invoices, loading, loadingMore, hasMore, error, loadMore, reload } = useCursorPagination(
-    (cursor, signal) => invoicesApi.list({ limit: 50, cursor, ...(reviewing ? { status: "manual_review" as const } : {}), ...(origin ? { origin } : {}) }, signal),
-    [reviewing, origin],
+    (cursor, signal) => invoicesApi.list({ limit: 50, cursor, companyId, ...(reviewing ? { status: "manual_review" as const } : {}), ...(origin ? { origin } : {}) }, signal),
+    [companyId, reviewing, origin],
   );
   const failed = error !== null;
   // Sales of the integrations that did not become invoices: read from the integrations, shown as their own tab.
-  const pendingSales = usePendingSales();
+  const pendingSales = usePendingSales(true, companyId);
   const showingSales = filter === "sales";
 
   const all = invoices ?? [];
@@ -65,14 +68,14 @@ function InvoicesList() {
         subtitle={t("subtitle")}
         actions={
           <>
-            {can("nfse.invoices.view") && <InvoicePackageButton />}
+            {can("nfse.invoices.view") && <InvoicePackageButton companyId={companyId} />}
             {can("nfse.invoices.issue") && (
             <>
-              <Link href="/app/invoices/import" className="btn btn-secondary">
+              <Link href={companyInvoicesHref(companyId, "/import")} className="btn btn-secondary">
                 <FileSpreadsheet size={15} aria-hidden />
                 {tImports("openButton")}
               </Link>
-              <Link href="/app/invoices/new" className="btn btn-accent">
+              <Link href={companyInvoicesHref(companyId, "/new")} className="btn btn-accent">
                 <Plus size={15} aria-hidden />
                 {t("new")}
               </Link>
@@ -132,7 +135,7 @@ function InvoicesList() {
           <button type="button" className="btn btn-secondary" onClick={() => setFilter("manual_review")}>{t("needsDecisionAction")}</button>
         </p>
       )}
-      {filter === "scheduled" && <SchedulePanel />}
+      {filter === "scheduled" && <SchedulePanel companyId={companyId} />}
       {reviewing && !loading && can("nfse.invoices.issue") && <ManualReviewActions invoiceIds={filtered.map((i) => i.id)} onDone={reload} />}
       {!showingSales && (filter !== "scheduled" || scheduled.length > 0) && <p className="text-sm text-text-3">{t("loadedRecords", { count: all.length })}</p>}
       {!showingSales && (filter !== "scheduled" || scheduled.length > 0) && <Card className="dash-in dash-in-2 overflow-hidden" aria-live="polite">

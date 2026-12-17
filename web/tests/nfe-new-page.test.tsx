@@ -2,17 +2,16 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import NewNfePage from "@/app/(dashboard)/app/nfe/new/page";
+import NewNfePage from "@/app/(dashboard)/app/companies/[id]/nfe/new/page";
 import type { NfeDocument } from "@/lib/nfe";
 import messages from "@/messages/en.json";
 
 const state = vi.hoisted(() => ({ params: new URLSearchParams(), doc: null as unknown }));
-vi.mock("next/navigation", () => ({ useSearchParams: () => state.params, useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useSearchParams: () => state.params, useParams: () => ({ id: "c1" }), useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ features: { nfeProduction: false }, fiscalEnvironment: "test", can: () => true }) }));
 vi.mock("@/lib/api", async (original) => ({
   ...(await original<typeof import("@/lib/api")>()),
-  collectAll: async () => [{ id: "c1", legalName: "Acme Ltda", tradeName: "Acme" }],
-  companies: { list: vi.fn() },
+  companies: { get: async () => ({ id: "c1", legalName: "Acme Ltda", tradeName: "Acme" }), list: vi.fn() },
 }));
 vi.mock("@/lib/nfe", async (original) => ({ ...(await original<typeof import("@/lib/nfe")>()), getNfe: async () => state.doc, getNfeSettings: async () => ({ defaultCsosn: "102" }) }));
 

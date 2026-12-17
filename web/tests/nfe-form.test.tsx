@@ -93,7 +93,7 @@ describe("NF-e form", () => {
     fireEvent.click(issue);
     expect(mocks.create).toHaveBeenCalledTimes(1);
     release({ type: "nfe", id: "n9", status: "queued" });
-    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/app/nfe/n9"));
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/app/companies/c1/nfe/n9"));
   });
 
   it("a retry after a failure with the same content reuses the key; changing the content makes a new one", async () => {
@@ -111,7 +111,7 @@ describe("NF-e form", () => {
   it("sends the typed data as the API body (numbers, digits-only NCM, UF in capitals) and goes to the new note", async () => {
     renderForm();
     fireEvent.click(screen.getByRole("button", { name: "Issue NF-e" }));
-    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/app/nfe/n9"));
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/app/companies/c1/nfe/n9"));
     const [input] = mocks.create.mock.calls[0];
     expect(input).toMatchObject({
       companyId: "c1",
@@ -201,7 +201,7 @@ describe("NF-e form: schedule and repeat", () => {
     expect(when).toEqual({ firstDate: "2099-01-05" });
     expect(key).toMatch(/\S/);
     expect(mocks.create).not.toHaveBeenCalled();
-    expect(mocks.push).toHaveBeenCalledWith("/app/schedules/sch1");
+    expect(mocks.push).toHaveBeenCalledWith("/app/companies/c1/schedules/sch1");
   });
 
   it("repeating sends the frequency and the last day", async () => {

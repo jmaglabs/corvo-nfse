@@ -183,7 +183,7 @@ describe("Schedules page: editing and the run history", () => {
     const r = await waitFor(() => row());
     expect(within(r).getByText("For: Padaria Estrela")).toBeTruthy();
     expect(within(row("s2")).getByText("For: no customer")).toBeTruthy();
-    expect(within(r).getByRole("link", { name: "View details" }).getAttribute("href")).toBe("/app/schedules/s1");
+    expect(within(r).getByRole("link", { name: "View details" }).getAttribute("href")).toBe("/app/companies/c1/schedules/s1");
   });
 
   it("anyone who can view still gets the details, but not Edit", async () => {
