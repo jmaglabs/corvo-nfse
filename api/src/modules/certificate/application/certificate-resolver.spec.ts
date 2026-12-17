@@ -189,8 +189,8 @@ describe('CertificateResolver', () => {
       source: 'own',
       holder: { taxId: COMPANY_TAX_ID, kind: 'cnpj', name: 'EMPRESA TESTE' },
       eventAuthor: { cnpj: COMPANY_TAX_ID },
+      portalQueryCnpj: COMPANY_TAX_ID,
     });
-    expect(resolved.portalQueryCnpj).toBeUndefined();
     expect(certificates.findById).toHaveBeenCalledWith(
       'cert-1',
       TENANT,

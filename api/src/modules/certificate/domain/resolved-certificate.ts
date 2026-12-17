@@ -21,7 +21,7 @@ export interface ResolvedCertificate {
   holder: CertificateHolder;
   /** Who signs the event (cancellation) as its author. */
   eventAuthor: { cnpj: string } | { cpf: string };
-  /** Tax id to pass when querying the national portal on behalf of a company; only for a proxy. */
+  /** Tax id the national portal is queried for (`cnpjConsulta`): the company's, for own and proxy alike. */
   portalQueryCnpj?: string;
 }
 
