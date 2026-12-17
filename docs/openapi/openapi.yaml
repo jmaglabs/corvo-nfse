@@ -5033,6 +5033,7 @@ paths:
               - integration
               - schedule
               - import
+              - external
             type: string
         - description: Only invoices of this company.
           in: query
