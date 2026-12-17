@@ -2562,6 +2562,17 @@
     "continueLater": "You can finish later from the company page. Live issuance requires an approved fiscal profile and applicable service classifications.",
     "registration": "Registration",
     "registrationHint": "Registration and certificate status are separate from fiscal approval.",
+    "groups": {
+      "profileRegime": "Tax classification",
+      "period": "Validity",
+      "ibs": "IBS/CBS",
+      "approval": "Approval",
+      "identification": "Service identification",
+      "operation": "Operation",
+      "taxation": "Taxation",
+      "withholdings": "Withholdings",
+      "servicePeriod": "Validity and source"
+    },
     "statuses": {
       "unreviewed": "Awaiting review",
       "approved": "Approved",

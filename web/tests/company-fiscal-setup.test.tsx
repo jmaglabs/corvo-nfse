@@ -59,6 +59,17 @@ describe("CompanyFiscalSetup", () => {
     fireEvent.click(screen.getByRole("button", { name: "Approve service" }));
     await waitFor(() => expect(api.approveServiceTaxProfile).toHaveBeenCalledWith(company.id, service.id));
   });
+  it("separates the profile and each service into labelled groups with a status badge and readable dates", async () => {
+    api.serviceTaxProfiles.mockResolvedValue([service]);
+    renderUI(<CompanyFiscalSetup company={company} />);
+    await screen.findAllByText("Haircut");
+    for (const group of ["Tax classification", "Validity", "Approval", "Service identification", "Operation", "Taxation", "Withholdings", "Validity and source"]) {
+      expect(screen.getAllByText(group).length).toBeGreaterThan(0);
+    }
+    expect(screen.getAllByText("Awaiting review").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText("01/01/2026").length).toBeGreaterThan(0);
+    expect(screen.queryByText("2026-01-01")).toBeNull();
+  });
   it("creates the company in one call without a fiscal review step", async () => {
     const onSave = vi.fn().mockResolvedValue(company);
     renderUI(<CompanyForm onSave={onSave} onCancel={vi.fn()} onFinish={vi.fn()} />);
