@@ -102,7 +102,7 @@ export default function CompanyDetailPage() {
     <Modal open={editing} onClose={() => setEditing(false)} title={t("edit")} wide><CompanyForm company={company} onCancel={() => setEditing(false)} onSave={async (input) => { setCompany(await companies.update(id, input)); setEditing(false); }} /></Modal>
     {proxyMode && certificateView && <CompanyCertificateCard company={company} office={office} officeFailed={officeFailed} ownCertificates={certs} canManage={can("nfse.companies.manage") && can("nfse.certificates.manage")} onChanged={setCompany} onUploadOwn={() => setUploading(true)} />}
     {nfse && proxyMode && can("nfse.companies.manage") && <CompanySeriesCard key={company.dpsSeries} company={company} onChanged={setCompany} />}
-    {nfse && <DpsSequenceCard key={company.dpsSeries} companyId={id} canManage={can("nfse.companies.manage")} environment={company.environment} />}
+    {nfse && <DpsSequenceCard key={company.dpsSeries} hideSeries={proxyMode} companyId={id} canManage={can("nfse.companies.manage")} environment={company.environment} />}
     {company.taxRegime === "MEI" && <MeiLimitCard companyId={id} canManage={can("nfse.companies.manage")} />}
     <AccountantPackageCard companyId={id} canManage={can("nfse.companies.manage")} environment={company.environment} />
     <Modal open={uploading} onClose={() => setUploading(false)} title={t("upload")}><CertificateUpload companyId={id} onUploaded={(cert) => { setCerts([cert]); setUploading(false); setRevision((value) => value + 1); reloadOffice(); }} /></Modal>

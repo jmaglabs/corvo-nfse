@@ -1780,6 +1780,11 @@
     "stateRegistration": "Inscrição estadual (IE)",
     "dps": {
       "title": "Número da nota (DPS)",
+      "seriesLabel": "Série (DPS)",
+      "seriesHint": "Só muda antes da primeira nota da empresa por aqui. A nova série começa no nº 1. Use uma série diferente da que a empresa usa em outro sistema.",
+      "seriesSave": "Salvar série",
+      "seriesSaved": "Pronto. A série agora é {series}.",
+      "seriesInvalid": "Série inválida. Informe um número de 1 a 99999.",
       "hint": "Se você já emitia notas pelo portal do governo, informe o número da próxima nota para não repetir.",
       "current": "Próxima nota no Corvo: nº {next} (série {series})",
       "none": "Ainda não emitimos nenhuma nota por aqui. A próxima será a nº {next} (série {series}).",
