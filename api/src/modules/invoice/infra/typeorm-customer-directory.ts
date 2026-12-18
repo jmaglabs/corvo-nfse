@@ -174,7 +174,7 @@ export class TypeOrmCustomerDirectory extends CustomerDirectory {
               WHERE f.company_id = :companyId AND f.tenant_id = :tenantId AND f.environment = :environment
                 AND f.customer_snapshot->'foreign'->>'country' = c.foreign_country
                 AND ((c.foreign_tax_id IS NOT NULL AND f.customer_snapshot->'foreign'->>'taxId' = c.foreign_tax_id)
-                  OR (c.foreign_tax_id IS NULL AND lower(btrim(f.customer_snapshot->>'name')) = lower(btrim(c.name))))))`,
+                  OR (c.foreign_tax_id IS NULL AND lower(btrim(f.customer_snapshot->>'name')) = lower(btrim(c.name)))))))`,
           { companyId: filter.companyId },
         );
       }
