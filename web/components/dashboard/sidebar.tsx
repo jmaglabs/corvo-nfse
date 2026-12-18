@@ -42,11 +42,10 @@ interface NavItem {
   icon: LucideIcon;
 }
 
-/** The account: the companies, who may do what, and what is shared by all of them. Notes are not here: each company has its own. */
+/** The account: the companies, who may do what, and what is shared by all of them. Notes and customers are not here: each company has its own. */
 const navMain: NavItem[] = [
   { key: "Sidebar.nav.overview", href: "/app", icon: LayoutDashboard },
   { key: "Sidebar.nav.companies", href: "/app/companies", icon: Building2 },
-  { key: "Sidebar.nav.customers", href: "/app/customers", icon: Contact },
 ];
 
 /** Inside a company: only that company's pages. */
@@ -56,6 +55,7 @@ function companyNav(company: Company | null, companyId: string): NavItem[] {
     { key: "Sidebar.company.overview", href: base, icon: LayoutDashboard },
     ...(company?.issuesNfse ?? true ? [{ key: "Sidebar.nav.invoices", href: `${base}/invoices`, icon: FileText }] : []),
     ...(company?.issuesNfe ?? true ? [{ key: "Sidebar.nav.nfe", href: `${base}/nfe`, icon: Package }] : []),
+    { key: "Sidebar.nav.customers", href: `${base}/customers`, icon: Contact },
     { key: "Sidebar.company.settings", href: `${base}/settings`, icon: Settings },
   ];
 }

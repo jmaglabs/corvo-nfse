@@ -62,6 +62,8 @@ export interface CustomerScope {
 export interface CustomerListFilter {
   /** Matches the name (any part, case-insensitive) or the start of the document. */
   search?: string;
+  /** Only the customers this company has issued to (an NFS-e or an NF-e). The list of the whole workspace when absent. */
+  companyId?: string;
 }
 
 export interface CustomerListResult {

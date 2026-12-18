@@ -43,8 +43,9 @@ describe("sidebar inside a company", () => {
     render(wrap(<CompanyScopeProvider pathname={mocks.pathname}><Sidebar activePath={mocks.pathname} open onClose={() => undefined} /></CompanyScopeProvider>));
     await screen.findByText("Acme");
     const links = hrefs();
-    expect(links).toEqual(expect.arrayContaining(["/app/companies/c1", "/app/companies/c1/invoices", "/app/companies/c1/nfe", "/app/companies/c1/settings", "/app/companies"]));
+    expect(links).toEqual(expect.arrayContaining(["/app/companies/c1", "/app/companies/c1/invoices", "/app/companies/c1/nfe", "/app/companies/c1/customers", "/app/companies/c1/settings", "/app/companies"]));
     expect(links).not.toContain("/app/webhooks");
+    expect(links).not.toContain("/app/customers");
     expect(links).not.toContain("/app/invoices");
     expect(screen.getByTestId("company-card").textContent).toContain("11.222.333/0001-81");
   });
@@ -63,6 +64,7 @@ describe("sidebar inside a company", () => {
     expect(hrefs()).toEqual(expect.arrayContaining(["/app/companies", "/app/webhooks"]));
     expect(hrefs()).not.toContain("/app/invoices");
     expect(hrefs()).not.toContain("/app/nfe");
+    expect(hrefs()).not.toContain("/app/customers");
   });
 });
 
@@ -97,6 +99,13 @@ describe("old addresses", () => {
     await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/app/companies/c1/invoices/new"));
   });
 
+  it("send the old customers page into the only company", async () => {
+    mocks.pathname = "/app/customers";
+    mocks.list.mockResolvedValue({ items: [company()], hasMore: false, nextCursor: null });
+    render(wrap(<LegacyRedirect section="customers" />));
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/app/companies/c1/customers"));
+  });
+
   it("ask which company when there are several, never guessing", async () => {
     mocks.pathname = "/app/nfe";
     mocks.list.mockResolvedValue({ items: [company(), company({ id: "c2" })], hasMore: false, nextCursor: null });
@@ -106,6 +115,7 @@ describe("old addresses", () => {
 
   it("only accepts known pages to open after the company is picked", () => {
     expect(pickedPage("invoices/new")).toBe("invoices/new");
+    expect(pickedPage("customers")).toBe("customers");
     expect(pickedPage("https://evil.example")).toBeNull();
     expect(pickedPage(null)).toBeNull();
     expect(companyEntryHref("c2", "nfe/new")).toBe("/app/companies/c2/nfe/new");
