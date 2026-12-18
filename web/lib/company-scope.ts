@@ -27,7 +27,7 @@ export const companyInvoicesHref = (companyId: string, suffix = "") => companyHr
 export const companyNfeHref = (companyId: string, suffix = "") => companyHref(companyId, `/nfe${suffix}`);
 
 /** The pages that sat outside a company before (`/app/invoices`, `/app/nfe`…) and now live inside one. */
-export const LEGACY_SECTIONS = ["invoices", "nfe", "products", "schedules"] as const;
+export const LEGACY_SECTIONS = ["invoices", "nfe", "products", "schedules", "customers"] as const;
 export type LegacySection = (typeof LEGACY_SECTIONS)[number];
 
 /** What the legacy `/app/<section>` address becomes inside a company, keeping the rest of the path and the query. */

@@ -6,6 +6,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   MaxLength,
   ValidateIf,
@@ -29,6 +30,15 @@ export class ListCustomersQuery extends CursorQuery {
   @IsString()
   @MaxLength(100)
   search?: string;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description:
+      'Only the customers this company has issued to (NFS-e or NF-e). All of the workspace when omitted.',
+  })
+  @IsOptional()
+  @IsUUID()
+  companyId?: string;
 }
 
 export class CustomerAddressDto {

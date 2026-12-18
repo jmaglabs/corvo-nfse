@@ -436,6 +436,75 @@ describePostgres('customer directory with restricted role', () => {
     });
   });
 
+  it('lists only the customers a company has issued to (NFS-e, NF-e and customers abroad)', async () => {
+    const scope = live(randomUUID());
+    await admin.query(`INSERT INTO "${schema}".tenants (id) VALUES ($1)`, [
+      scope.tenantId,
+    ]);
+    const [first, second] = [randomUUID(), randomUUID()];
+    for (const [company, taxId] of [
+      [first, '11222333000181'],
+      [second, '11222333000262'],
+    ]) {
+      await admin.query(
+        `INSERT INTO "${schema}".nfse_companies (id,tenant_id,legal_name,tax_id,environment) VALUES ($1,$2,'Fixture',$3,'live')`,
+        [company, scope.tenantId, taxId],
+      );
+    }
+    const nfse = (company: string, customer: object) =>
+      admin.query(
+        `INSERT INTO "${schema}".nfse_invoices
+          (company_id,tenant_id,environment,status,customer_snapshot,service_snapshot,tax_snapshot,amount,competence_date)
+          VALUES ($1,$2,'live','authorized',$3::jsonb,'{}','{}',10,'2020-01-01')`,
+        [company, scope.tenantId, JSON.stringify(customer)],
+      );
+    await nfse(first, { name: 'Acme Ltda', taxId: CNPJ });
+    await nfse(first, {
+      name: 'Globex Inc',
+      foreign: { country: 'US', taxId: '123456789' },
+    });
+    await nfse(second, { name: 'Maria da Silva', taxId: CPF });
+    await admin.query(
+      `INSERT INTO "${schema}".nfe_documents
+        (tenant_id,company_id,environment,model,series,number,status,nat_op,id_dest,ind_final,ind_pres,recipient,totals,payment,transport,attempt,idempotency_key,request_hash)
+        VALUES ($1,$2,'live',55,1,1,'authorized','Venda',1,1,1,$3::jsonb,'{"vNF":"1.00"}'::jsonb,'{}'::jsonb,'{}'::jsonb,1,gen_random_uuid()::text,'h')`,
+      [
+        scope.tenantId,
+        second,
+        JSON.stringify({ name: 'Loja', taxId: '52998224725' }),
+      ],
+    );
+    await directory.remember(scope, { taxId: CNPJ, name: 'Acme Ltda' });
+    await directory.remember(scope, { taxId: CPF, name: 'Maria da Silva' });
+    await directory.remember(scope, {
+      taxId: '39053344705',
+      name: 'Nunca faturado',
+    });
+    await directory.rememberForeign(scope, {
+      name: 'Globex Inc',
+      foreign: {
+        country: 'US',
+        taxId: '123456789',
+        postalCode: '10001',
+        city: 'New York',
+        region: 'NY',
+        street: 'Main St',
+        number: '1',
+        district: 'Midtown',
+      },
+    });
+    const page = { limit: 50, offset: 0 };
+    const names = async (companyId?: string) =>
+      (await directory.list(scope, { companyId }, page)).items
+        .map((customer) => customer.name)
+        .sort();
+    expect(await names(first)).toEqual(['Acme Ltda', 'Globex Inc']);
+    expect(await names(second)).toEqual(['Maria da Silva']);
+    expect(await names()).toHaveLength(4);
+    // A company of another workspace sees nothing.
+    expect(await names(randomUUID())).toEqual([]);
+  });
+
   it('removes the customers together with the workspace', async () => {
     const tenant = randomUUID();
     await admin.query(`INSERT INTO "${schema}".tenants (id) VALUES ($1)`, [

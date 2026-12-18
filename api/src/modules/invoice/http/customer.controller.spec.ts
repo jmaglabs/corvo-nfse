@@ -49,6 +49,17 @@ describe('CustomerController', () => {
     expect(page.pagination).toMatchObject({ hasMore: true, nextCursor: '1' });
   });
 
+  it('lists only the customers of one company when asked', async () => {
+    const companyId = '0192bbbb-0000-7000-8000-000000000002';
+    directory.list.mockResolvedValue({ items: [saved], total: 1 });
+    await controller.list({ companyId }, request());
+    expect(directory.list).toHaveBeenCalledWith(
+      { tenantId: TENANT, environment: 'live' },
+      { companyId },
+      { limit: 50, offset: 0 },
+    );
+  });
+
   it('looks up a valid CNPJ in the public registry', async () => {
     const info = { name: 'Acme Ltda', city: 'São Paulo', state: 'SP' };
     registry.lookup.mockResolvedValue(info);

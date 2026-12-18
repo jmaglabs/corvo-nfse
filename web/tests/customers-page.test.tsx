@@ -2,11 +2,12 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import CustomersPage from "@/app/(dashboard)/app/customers/page";
+import CustomersPage from "@/app/(dashboard)/app/companies/[id]/customers/page";
 import type { SavedCustomer } from "@/lib/types";
 import messages from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({ canEdit: true, list: vi.fn(), update: vi.fn(), remove: vi.fn() }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ id: "co1" }) }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ can: () => mocks.canEdit, fiscalEnvironment: "live" }) }));
 vi.mock("@/lib/api", async (original) => ({ ...await original<typeof import("@/lib/api")>(), customers: { list: mocks.list, update: mocks.update, remove: mocks.remove } }));
 
@@ -30,7 +31,7 @@ describe("Customers page", () => {
     expect(rows.getByText("Acme Ltda")).toBeTruthy();
     expect(rows.getByText("11.222.333/0001-81")).toBeTruthy();
     expect(rows.getByText("529.982.247-25")).toBeTruthy();
-    expect(mocks.list).toHaveBeenCalledWith({ limit: 50 }, expect.anything());
+    expect(mocks.list).toHaveBeenCalledWith({ limit: 50, companyId: "co1" }, expect.anything());
   });
 
   it("shows a customer abroad with country and NIF, or without NIF, instead of an empty document", async () => {
@@ -63,7 +64,7 @@ describe("Customers page", () => {
     await table();
     mocks.list.mockResolvedValue(page([maria]));
     fireEvent.change(screen.getByLabelText(t.search.label), { target: { value: " maria " } });
-    await waitFor(() => expect(mocks.list).toHaveBeenLastCalledWith({ limit: 50, search: "maria" }, expect.anything()));
+    await waitFor(() => expect(mocks.list).toHaveBeenLastCalledWith({ limit: 50, companyId: "co1", search: "maria" }, expect.anything()));
     await waitFor(() => expect(within(screen.getByRole("table")).queryByText("Acme Ltda")).toBeNull());
   });
 
@@ -71,7 +72,7 @@ describe("Customers page", () => {
     mocks.list.mockResolvedValue(page([]));
     renderPage();
     expect(await screen.findByText(t.empty.title)).toBeTruthy();
-    expect(screen.getByRole("link", { name: t.empty.action }).getAttribute("href")).toBe("/app/invoices/new");
+    expect(screen.getByRole("link", { name: t.empty.action }).getAttribute("href")).toBe("/app/companies/co1/invoices/new");
   });
 
   it("corrects the name and clears the email", async () => {
