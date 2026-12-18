@@ -60,6 +60,18 @@ export class TypeOrmCustomerDirectory extends CustomerDirectory {
     super();
   }
 
+  /** Schema-qualified and quoted name of a table the entity metadata knows. */
+  private table(name: string): string {
+    const metadata = this.dataSource.entityMetadatas.find(
+      (entity) => entity.tableName === name,
+    );
+    if (!metadata) throw new Error(`Table ${name} is not mapped`);
+    return metadata.tablePath
+      .split('.')
+      .map((part) => `"${part}"`)
+      .join('.');
+  }
+
   private customers() {
     return this.dataSource.getRepository(CustomerOrmEntity);
   }
@@ -163,6 +175,23 @@ export class TypeOrmCustomerDirectory extends CustomerDirectory {
           'c.tenantId = :tenantId AND c.environment = :environment',
           scope,
         );
+      if (filter.companyId) {
+        const invoices = this.table('nfse_invoices');
+        const documents = this.table('nfe_documents');
+        // The customers a company has billed: by document in its NFS-e and NF-e, by country and NIF (or name) abroad.
+        // Each subquery is read once, and only inside the workspace and environment of the request.
+        query.andWhere(
+          `(c.tax_id IN (SELECT i.customer_snapshot->>'taxId' FROM ${invoices} i WHERE i.company_id = :companyId AND i.tenant_id = :tenantId AND i.environment = :environment)
+            OR c.tax_id IN (SELECT d.recipient->>'taxId' FROM ${documents} d WHERE d.company_id = :companyId AND d.tenant_id = :tenantId AND d.environment = :environment)
+            OR (c.tax_id IS NULL AND EXISTS (
+              SELECT 1 FROM ${invoices} f
+              WHERE f.company_id = :companyId AND f.tenant_id = :tenantId AND f.environment = :environment
+                AND f.customer_snapshot->'foreign'->>'country' = c.foreign_country
+                AND ((c.foreign_tax_id IS NOT NULL AND f.customer_snapshot->'foreign'->>'taxId' = c.foreign_tax_id)
+                  OR (c.foreign_tax_id IS NULL AND lower(btrim(f.customer_snapshot->>'name')) = lower(btrim(c.name)))))))`,
+          { companyId: filter.companyId },
+        );
+      }
       const search = filter.search?.trim();
       if (search) {
         const digits = search.replace(/[^0-9A-Za-z]/g, '').toUpperCase();

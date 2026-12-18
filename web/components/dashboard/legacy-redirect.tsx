@@ -10,7 +10,7 @@ import { companyHref, legacyTarget, type LegacySection } from "@/lib/company-sco
 import { DetailSkeleton } from "@/components/ui/detail-skeleton";
 
 /** The pages of a section that have no id: `/app/invoices/new` is `new`, `/app/invoices/ID` is a note. */
-const NAMED: Record<LegacySection, readonly string[]> = { invoices: ["new", "import"], nfe: ["new", "number-gaps"], products: [], schedules: [] };
+const NAMED: Record<LegacySection, readonly string[]> = { invoices: ["new", "import"], nfe: ["new", "number-gaps"], products: [], schedules: [], customers: [] };
 
 /**
  * Old addresses (`/app/invoices`, `/app/nfe/ID`, `/app/invoices/new`…) from bookmarks, e-mails, webhooks and integrations.
@@ -58,7 +58,7 @@ export function LegacyRedirect({ section }: { section: LegacySection }) {
 
 /** `?pick=invoices/new` from the old address: the page the person wanted, to open in the company they choose. Anything else is ignored. */
 export function pickedPage(value: string | null): string | null {
-  return value && /^(invoices(\/(new|import))?|nfe(\/(new|number-gaps))?|products)$/.test(value) ? value : null;
+  return value && /^(invoices(\/(new|import))?|nfe(\/(new|number-gaps))?|products|customers)$/.test(value) ? value : null;
 }
 
 /** Where the company chosen from the list goes: the picked page of that company, or its home. */

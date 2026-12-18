@@ -86,7 +86,7 @@ export class CustomerController {
     const offset = offsetOf(query.cursor);
     const result = await this.customers.list(
       this.scope(req),
-      { search: query.search },
+      { search: query.search, companyId: query.companyId },
       { limit, offset },
     );
     const next = offset + result.items.length;

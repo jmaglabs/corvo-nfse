@@ -408,7 +408,7 @@ export const productFavorites = {
 };
 
 export const customers = {
-  list: async (params: PageParams & { search?: string } = {}, signal?: AbortSignal): Promise<Page<SavedCustomer>> => toPage(await request<ListBody<SavedCustomer>>(`/customers${query(params)}`, { signal })),
+  list: async (params: PageParams & { search?: string; companyId?: string } = {}, signal?: AbortSignal): Promise<Page<SavedCustomer>> => toPage(await request<ListBody<SavedCustomer>>(`/customers${query(params)}`, { signal })),
   /** Null when the document was never saved (the API answers 404). */
   find: async (taxId: string, signal?: AbortSignal): Promise<SavedCustomer | null> => {
     try { return unwrap(await request<Envelope<SavedCustomer>>(`/customers/${idPath(taxId)}`, { signal })); }
