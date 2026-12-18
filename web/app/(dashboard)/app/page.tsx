@@ -4,7 +4,6 @@ import { availableNotes } from "@/components/dashboard/notes-balance";
 import { useEffect, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import Link from "next/link";
-import { NewInvoiceMenu } from "@/components/dashboard/new-invoice-menu";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/ui/page-header";
@@ -118,7 +117,6 @@ export default function OverviewPage() {
                 </button>
               ))}
             </div>}
-            <NewInvoiceMenu />
           </>
         }
       />

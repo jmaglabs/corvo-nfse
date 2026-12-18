@@ -230,7 +230,6 @@
       "credits": "Notas disponíveis",
       "notesHint": "Plano + notas avulsas"
     },
-    "newInvoice": "Nova nota",
     "invoicesPerDay": "Notas por dia",
     "recentInvoices": "Notas recentes",
     "viewAllInvoices": "Ver todas",
@@ -244,11 +243,7 @@
       "creditsLow": "Créditos do ciclo quase no fim",
       "creditsLowDetail": "{used} de {allowance} usados"
     },
-    "creditsLoadFailed": "Não foi possível carregar os créditos.",
-    "newService": "Nota de serviço (NFS-e)",
-    "newProduct": "Nota de produto (NF-e)",
-    "newChoose": "Que nota você quer emitir?",
-    "newConsumer": "Venda ao consumidor (NFC-e)"
+    "creditsLoadFailed": "Não foi possível carregar os créditos."
   },
   "Connections": {
     "title": "Conexões",

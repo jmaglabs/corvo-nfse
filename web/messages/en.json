@@ -230,7 +230,6 @@
       "credits": "Invoices available",
       "notesHint": "Plan + single invoices"
     },
-    "newInvoice": "New invoice",
     "invoicesPerDay": "Invoices per day",
     "recentInvoices": "Recent invoices",
     "viewAllInvoices": "View all",
@@ -244,11 +243,7 @@
       "creditsLow": "Cycle credits almost used up",
       "creditsLowDetail": "{used} of {allowance} used"
     },
-    "creditsLoadFailed": "Could not load credits.",
-    "newService": "Service invoice (NFS-e)",
-    "newProduct": "Product invoice (NF-e)",
-    "newChoose": "Which invoice do you want to issue?",
-    "newConsumer": "Consumer sale (NFC-e)"
+    "creditsLoadFailed": "Could not load credits."
   },
   "Connections": {
     "title": "Connections",
