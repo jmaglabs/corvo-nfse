@@ -38,6 +38,7 @@ import {
 } from '../domain/invoice.repository';
 import type {
   IInvoiceRepository,
+  InvoiceCounts,
   IInvoiceEventRepository,
 } from '../domain/invoice.repository';
 import {
@@ -52,6 +53,7 @@ import { BullmqQueueService } from '@/infra/redis/bullmq-queue.service';
 import {
   CancelInvoiceDto,
   CreateInvoiceDto,
+  InvoiceCountsQuery,
   ListInvoicesQuery,
 } from '../http/invoice.dto';
 import {
@@ -437,9 +439,22 @@ export class InvoiceService {
       externalId: query.externalId,
       customerTaxId: query.customerTaxId,
       origin: query.origin,
+      scheduled: query.scheduled,
     };
 
     return this.invoiceRepo.listPage(tenantId, filters, query);
+  }
+
+  counts(
+    tenantId: string,
+    query: InvoiceCountsQuery,
+    environment: ExecutionEnvironment,
+  ): Promise<InvoiceCounts> {
+    return this.invoiceRepo.countByStatus(tenantId, {
+      environment,
+      companyId: query.companyId,
+      origin: query.origin,
+    });
   }
 
   async findById(

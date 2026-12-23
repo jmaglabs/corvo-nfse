@@ -6976,7 +6976,7 @@
     },
     "/invoices": {
       "get": {
-        "description": "Newest first. Filter by `status`, `origin`, `companyId`, `externalId`, `customerTaxId` or a `from`/`to` competence-date range, and walk the pages with `cursor`. A test key lists only test invoices and a live key only live ones.\n\n**With `type: \"nfe\"`:** The NF-e of the environment of the key, newest first. Filter by `companyId`, `status` and `externalId`.\n\n**With `type: \"nfce\"`:** The NFC-e (model 65) of the environment of the key, newest first, with the same filters.\n\nPermission: `nfse.invoices.view` or `nfe.documents.view`.",
+        "description": "Newest first. Filter by `status`, `scheduled`, `origin`, `companyId`, `externalId`, `customerTaxId` or a `from`/`to` competence-date range, and walk the pages with `cursor`. A test key lists only test invoices and a live key only live ones.\n\n**With `type: \"nfe\"`:** The NF-e of the environment of the key, newest first. Filter by `companyId`, `status` and `externalId`.\n\n**With `type: \"nfce\"`:** The NFC-e (model 65) of the environment of the key, newest first, with the same filters.\n\nPermission: `nfse.invoices.view` or `nfe.documents.view`.",
         "operationId": "invoices_list",
         "parameters": [
           {
@@ -7049,6 +7049,15 @@
                 "external"
               ],
               "type": "string"
+            }
+          },
+          {
+            "description": "`true` lists only notes scheduled for a future date (`queued` with `scheduledFor` ahead). `false` leaves them out.",
+            "in": "query",
+            "name": "scheduled",
+            "required": false,
+            "schema": {
+              "type": "boolean"
             }
           },
           {

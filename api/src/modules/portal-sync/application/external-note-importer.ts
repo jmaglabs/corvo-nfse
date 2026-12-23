@@ -12,6 +12,7 @@ import {
   Invoice,
   type CustomerSnapshot,
 } from '@/modules/invoice/domain/invoice';
+import { CustomerRecorder } from '@/modules/invoice/application/customer-recorder';
 import { InvoiceEvent } from '@/modules/invoice/domain/invoice-event';
 import {
   INVOICE_EVENT_REPOSITORY,
@@ -99,6 +100,7 @@ export class ExternalNoteImporter {
     @Inject(DOCUMENT_STORAGE) private readonly storage: IDocumentStorage,
     private readonly queues: BullmqQueueService,
     private readonly repository: IPortalSyncRepository,
+    private readonly customers: CustomerRecorder,
   ) {}
 
   /** Throws when the note cannot be read or saved, so it is tried again later. */
@@ -173,6 +175,8 @@ export class ExternalNoteImporter {
       if (isUniqueViolation(error)) return 'known';
       throw error;
     }
+    // Best effort: it never throws, so the note stays imported.
+    await this.customers.rememberImported(invoice);
     await this.timeline.savePortalEntry(
       InvoiceEvent.fromPortal(
         invoice.id,

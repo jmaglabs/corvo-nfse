@@ -670,6 +670,28 @@ export class ListInvoicesQuery extends CursorQuery {
   @IsOptional()
   @IsIn(INVOICE_ORIGINS)
   origin?: InvoiceOrigin;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    description:
+      '`true` lists only notes scheduled for a future date (`queued` with `scheduledFor` ahead). `false` leaves them out.',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    value === 'true' ? true : value === 'false' ? false : value,
+  )
+  @IsBoolean()
+  scheduled?: boolean;
+}
+
+/** `GET /invoices/counts`: the same meaning as in the list. */
+export class InvoiceCountsQuery {
+  @IsOptional() @IsUUID() companyId?: string;
+
+  @ApiPropertyOptional({ enum: INVOICE_ORIGINS })
+  @IsOptional()
+  @IsIn(INVOICE_ORIGINS)
+  origin?: InvoiceOrigin;
 }
 
 export class SubstituteServiceDto {
