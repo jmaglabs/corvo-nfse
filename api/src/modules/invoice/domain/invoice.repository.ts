@@ -20,6 +20,16 @@ export interface ListInvoicesFilters {
   customerTaxId?: string;
   /** Where the invoice came from; see `originOf`. */
   origin?: InvoiceOrigin;
+  /** `true`: only notes queued for a future date. `false`: leaves them out. */
+  scheduled?: boolean;
+}
+
+/** How many notes there are, over the whole history. */
+export interface InvoiceCounts {
+  total: number;
+  /** Queued for a future date; also counted in `byStatus.queued`. */
+  scheduled: number;
+  byStatus: Record<InvoiceStatus, number>;
 }
 
 /** A cancellation requested while the invoice is being issued. */
@@ -72,6 +82,11 @@ export interface IInvoiceRepository {
     filters: ListInvoicesFilters,
     options: CursorQuery,
   ): Promise<CursorPage<Invoice>>;
+  /** Totals of every note the filters match, not of a page. */
+  countByStatus(
+    tenantId: string,
+    filters: ListInvoicesFilters,
+  ): Promise<InvoiceCounts>;
   /**
    * `forUpdate` locks the row (SELECT ... FOR UPDATE) until the surrounding
    * transaction ends; it must run inside one.

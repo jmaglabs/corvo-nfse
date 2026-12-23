@@ -77,14 +77,26 @@ function setup(existing: unknown = null, ownDps = false) {
   const storage = { saveXml: jest.fn().mockResolvedValue(undefined) };
   const queues = { add: jest.fn().mockResolvedValue(undefined) };
   const repository = { hasInvoiceOfDps: jest.fn().mockResolvedValue(ownDps) };
+  const customers = {
+    rememberImported: jest.fn().mockResolvedValue(undefined),
+  };
   const importer = new ExternalNoteImporter(
     invoices as never,
     timeline as never,
     storage as never,
     queues as never,
     repository as never,
+    customers as never,
   );
-  return { importer, invoices, timeline, storage, queues, repository };
+  return {
+    importer,
+    invoices,
+    timeline,
+    storage,
+    queues,
+    repository,
+    customers,
+  };
 }
 
 describe('ExternalNoteImporter', () => {
@@ -272,5 +284,23 @@ describe('ExternalNoteImporter', () => {
     queues.add.mockRejectedValue(new Error('redis down'));
 
     await expect(importer.import(stored, context)).resolves.toBe('imported');
+  });
+
+  it('saves the customer once the note is in, and not again for a note already known', async () => {
+    parseNfseXml.mockReturnValue(note());
+    const { importer, invoices, customers } = setup();
+
+    await importer.import(stored, context);
+
+    const inserted = (invoices.insert.mock.calls[0] as unknown[])[0];
+    expect(customers.rememberImported).toHaveBeenCalledTimes(1);
+    expect(customers.rememberImported).toHaveBeenCalledWith(inserted);
+    expect(invoices.insert.mock.invocationCallOrder[0]).toBeLessThan(
+      customers.rememberImported.mock.invocationCallOrder[0],
+    );
+
+    const again = setup({ id: 'known' });
+    await again.importer.import(stored, context);
+    expect(again.customers.rememberImported).not.toHaveBeenCalled();
   });
 });

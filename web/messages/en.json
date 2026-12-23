@@ -1383,7 +1383,8 @@
     },
     "needsDecision": "{count, plural, one {# invoice needs your decision} other {# invoices need your decision}}",
     "needsDecisionAction": "Review and resolve",
-    "loadedRecords": "Showing {count} loaded invoices. Filters apply to these records.",
+    "loadedRecords": "Showing {count, plural, one {# invoice} other {# invoices}}.",
+    "loadedOfTotal": "Showing {count} of {total, plural, one {# invoice} other {# invoices}}.",
     "loadMore": "Load more",
     "hints": {
       "reference": "Prevents duplicate issuance. Auto-generated if empty.",

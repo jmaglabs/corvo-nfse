@@ -15,6 +15,7 @@ describe('DocsRecoveryScheduler', () => {
   const mockInvoiceRepo: IInvoiceRepository = {
     findByAccessKeyAndTenantId: jest.fn(),
     listPage: jest.fn(),
+    countByStatus: jest.fn(),
     findByIdAndTenantId: jest.fn(),
     findByIdempotencyKey: jest.fn(),
     findByTenantId: jest.fn(),

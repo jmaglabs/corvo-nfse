@@ -14,6 +14,7 @@ describe('InvoiceController', () => {
   const invoiceService = {
     emit: jest.fn(),
     list: jest.fn(),
+    counts: jest.fn(),
     findById: jest.fn(),
     getXml: jest.fn(),
     getPdf: jest.fn(),
@@ -26,6 +27,32 @@ describe('InvoiceController', () => {
   const mockRes = { setHeader: jest.fn() };
 
   beforeEach(() => jest.clearAllMocks());
+
+  it('GET counts asks for the totals of the tenant and environment, under nfse.invoices.view', async () => {
+    const totals = { total: 3, scheduled: 0, byStatus: { authorized: 3 } };
+    invoiceService.counts.mockResolvedValue(totals);
+    const controller = new InvoiceController(
+      invoiceService as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+    );
+    const query = { companyId: invoiceId, origin: 'external' as const };
+    await expect(
+      controller.counts(query, {
+        authContext: { activeTenantId: tenantId },
+      } as never),
+    ).resolves.toEqual({ data: totals });
+    expect(invoiceService.counts).toHaveBeenCalledWith(tenantId, query, 'test');
+    const handler = Object.getOwnPropertyDescriptor(
+      InvoiceController.prototype,
+      'counts',
+    )!.value as object;
+    expect(Reflect.getMetadata(REQUIRED_TENANT_PERMISSION, handler)).toBe(
+      'nfse.invoices.view',
+    );
+  });
 
   describe('POST :id/cancel', () => {
     const req = {

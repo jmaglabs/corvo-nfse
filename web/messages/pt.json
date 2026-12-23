@@ -1383,7 +1383,8 @@
     },
     "needsDecision": "{count, plural, one {# nota precisa da sua decisão} other {# notas precisam da sua decisão}}",
     "needsDecisionAction": "Ver e resolver",
-    "loadedRecords": "Exibindo {count} notas carregadas. Os filtros se aplicam a estes registros.",
+    "loadedRecords": "Exibindo {count, plural, one {# nota} other {# notas}}.",
+    "loadedOfTotal": "Exibindo {count} de {total, plural, one {# nota} other {# notas}}.",
     "loadMore": "Carregar mais",
     "hints": {
       "reference": "Evita emissão duplicada. Gerada automaticamente se vazia.",
