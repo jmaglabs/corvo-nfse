@@ -116,6 +116,7 @@ export const NFSE_ONLY_FILTERS = [
   'to',
   'customerTaxId',
   'origin',
+  'scheduled',
 ] as const;
 
 export function rejectNfseOnlyFilters(

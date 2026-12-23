@@ -42,7 +42,11 @@ const invoiceFor = (
   );
 
 describe('CustomerRecorder', () => {
-  const directory = { remember: jest.fn(), rememberForeign: jest.fn() };
+  const directory = {
+    remember: jest.fn(),
+    rememberForeign: jest.fn(),
+    addImported: jest.fn(),
+  };
   const recorder = new CustomerRecorder(directory as never);
   beforeEach(() => {
     jest.clearAllMocks();
@@ -131,6 +135,89 @@ describe('CustomerRecorder', () => {
     await expect(
       recorder.rememberFrom(
         invoiceFor({ taxId: '52998224725', name: 'Maria' }),
+      ),
+    ).resolves.toBeUndefined();
+  });
+});
+
+describe('CustomerRecorder.rememberImported', () => {
+  const directory = { remember: jest.fn(), addImported: jest.fn() };
+  const recorder = new CustomerRecorder(directory as never);
+  const issuedAt = new Date('2026-05-04T13:01:00Z');
+  const imported = (
+    customer: { taxId?: string; name: string; email?: string } | null,
+  ) =>
+    Invoice.createExternal({
+      companyId: '01927de2-aaaa-7890-abcd-ef0123456789',
+      tenantId: TENANT,
+      accessKey: '1'.repeat(50),
+      nfseNumber: 1,
+      customer,
+      service: {
+        description: 'Consultoria',
+        code: '010601',
+        municipalityCode: '3550308',
+      },
+      amount: 100,
+      competenceDate: new Date('2026-05-04'),
+      issuedAt,
+    });
+  beforeEach(() => {
+    jest.resetAllMocks();
+    directory.addImported.mockResolvedValue(undefined);
+  });
+
+  it('saves the customer with the issue date of the note, never through the fill path', async () => {
+    await recorder.rememberImported(
+      imported({
+        taxId: '11222333000181',
+        name: ' Acme Ltda ',
+        email: 'a@acme.test',
+      }),
+    );
+    expect(directory.addImported).toHaveBeenCalledWith(
+      { tenantId: TENANT, environment: 'live' },
+      {
+        taxId: '11222333000181',
+        name: 'Acme Ltda',
+        email: 'a@acme.test',
+        usedAt: issuedAt,
+      },
+    );
+    expect(directory.remember).not.toHaveBeenCalled();
+  });
+
+  it('drops an e-mail too long for the directory and keeps the customer', async () => {
+    await recorder.rememberImported(
+      imported({
+        taxId: '52998224725',
+        name: 'Maria',
+        email: `${'a'.repeat(250)}@x.test`,
+      }),
+    );
+    expect(directory.addImported).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ email: null }),
+    );
+  });
+
+  it.each([
+    ['no customer', null],
+    ['no document', { name: 'Maria' }],
+    ['an invalid document', { taxId: '123', name: 'Maria' }],
+    ['a blank name', { taxId: '52998224725', name: '  ' }],
+    ['the placeholder name', { taxId: '52998224725', name: 'Consumidor' }],
+    ['a name too long', { taxId: '52998224725', name: 'a'.repeat(301) }],
+  ])('skips %s', async (_, customer) => {
+    await recorder.rememberImported(imported(customer));
+    expect(directory.addImported).not.toHaveBeenCalled();
+  });
+
+  it('never fails the import when the directory fails', async () => {
+    directory.addImported.mockRejectedValue(new Error('db down'));
+    await expect(
+      recorder.rememberImported(
+        imported({ taxId: '52998224725', name: 'Maria' }),
       ),
     ).resolves.toBeUndefined();
   });

@@ -20,10 +20,12 @@ import { Invoice, LastEmailStatus } from '../domain/invoice';
 import {
   CancellationIntent,
   IInvoiceRepository,
+  InvoiceCounts,
   InvoiceWorkRef,
   ListInvoicesFilters,
   SaveInvoiceOptions,
 } from '../domain/invoice.repository';
+import { INVOICE_STATUSES, type InvoiceStatus } from '../domain/invoice-status';
 import type { PortalFlag } from '../domain/portal-flag';
 import {
   ORIGIN_KEY_PREFIX,
@@ -135,46 +137,7 @@ export class TypeOrmInvoiceRepository implements IInvoiceRepository {
   ): Promise<CursorPage<Invoice>> {
     return runWithTenant(tenantId, async () => {
       requireTenantId(tenantId);
-      const queryBuilder = this.repo
-        .createQueryBuilder('invoice')
-        .where('invoice.tenant_id = :tenantId', { tenantId });
-
-      if (filters?.environment)
-        queryBuilder.andWhere('invoice.environment = :environment', {
-          environment: filters.environment,
-        });
-      if (filters?.companyId) {
-        queryBuilder.andWhere('invoice.company_id = :companyId', {
-          companyId: filters.companyId,
-        });
-      }
-      if (filters?.status) {
-        queryBuilder.andWhere('invoice.status = :status', {
-          status: filters.status,
-        });
-      }
-      if (filters?.externalId) {
-        queryBuilder.andWhere('invoice.external_id = :externalId', {
-          externalId: filters.externalId,
-        });
-      }
-      if (filters?.customerTaxId) {
-        queryBuilder.andWhere(
-          `invoice.customer_snapshot ->> 'taxId' = :customerTaxId`,
-          { customerTaxId: filters.customerTaxId },
-        );
-      }
-      if (filters?.origin) applyOrigin(queryBuilder, filters.origin);
-      if (filters?.from) {
-        queryBuilder.andWhere('invoice.competence_date >= :from', {
-          from: filters.from,
-        });
-      }
-      if (filters?.to) {
-        queryBuilder.andWhere('invoice.competence_date <= :to', {
-          to: filters.to,
-        });
-      }
+      const queryBuilder = this.filtered(tenantId, filters);
       return queryCursorPage(
         queryBuilder,
         options,
@@ -182,6 +145,87 @@ export class TypeOrmInvoiceRepository implements IInvoiceRepository {
         (entity) => this.mapper.toDomain(entity),
       );
     });
+  }
+
+  async countByStatus(
+    tenantId: string,
+    filters: ListInvoicesFilters,
+  ): Promise<InvoiceCounts> {
+    return runWithTenant(tenantId, async () => {
+      requireTenantId(tenantId);
+      const rows = await this.filtered(tenantId, filters)
+        .select('invoice.status', 'status')
+        .addSelect('COUNT(*)::int', 'count')
+        .addSelect(`COUNT(*) FILTER (WHERE ${SCHEDULED})::int`, 'scheduled')
+        .groupBy('invoice.status')
+        .getRawMany<{
+          status: InvoiceStatus;
+          count: number;
+          scheduled: number;
+        }>();
+      const byStatus = Object.fromEntries(
+        INVOICE_STATUSES.map((status) => [status, 0]),
+      ) as Record<InvoiceStatus, number>;
+      let total = 0;
+      let scheduled = 0;
+      for (const row of rows) {
+        byStatus[row.status] = row.count;
+        total += row.count;
+        scheduled += row.scheduled;
+      }
+      return { total, scheduled, byStatus };
+    });
+  }
+
+  /** The notes of the tenant that match the filters; the list and the totals read the same set. */
+  private filtered(
+    tenantId: string,
+    filters: ListInvoicesFilters,
+  ): SelectQueryBuilder<InvoiceOrmEntity> {
+    const queryBuilder = this.repo
+      .createQueryBuilder('invoice')
+      .where('invoice.tenant_id = :tenantId', { tenantId });
+    if (filters.environment)
+      queryBuilder.andWhere('invoice.environment = :environment', {
+        environment: filters.environment,
+      });
+    if (filters.companyId) {
+      queryBuilder.andWhere('invoice.company_id = :companyId', {
+        companyId: filters.companyId,
+      });
+    }
+    if (filters.status) {
+      queryBuilder.andWhere('invoice.status = :status', {
+        status: filters.status,
+      });
+    }
+    if (filters.externalId) {
+      queryBuilder.andWhere('invoice.external_id = :externalId', {
+        externalId: filters.externalId,
+      });
+    }
+    if (filters.customerTaxId) {
+      queryBuilder.andWhere(
+        `invoice.customer_snapshot ->> 'taxId' = :customerTaxId`,
+        { customerTaxId: filters.customerTaxId },
+      );
+    }
+    if (filters.origin) applyOrigin(queryBuilder, filters.origin);
+    if (filters.from) {
+      queryBuilder.andWhere('invoice.competence_date >= :from', {
+        from: filters.from,
+      });
+    }
+    if (filters.to) {
+      queryBuilder.andWhere('invoice.competence_date <= :to', {
+        to: filters.to,
+      });
+    }
+    if (filters.scheduled !== undefined)
+      queryBuilder.andWhere(
+        filters.scheduled ? SCHEDULED : `(${SCHEDULED}) IS NOT TRUE`,
+      );
+    return queryBuilder;
   }
 
   async findByTenantId(
@@ -572,6 +616,9 @@ export class TypeOrmInvoiceRepository implements IInvoiceRepository {
     });
   }
 }
+
+/** A scheduled note stays `queued` until its date; the web reads it the same way (`isScheduled`). */
+const SCHEDULED = `invoice.status = 'queued' AND invoice.scheduled_for > now()`;
 
 const keyStartsWith = (prefix: string) =>
   `COALESCE(invoice.idempotency_key, '') LIKE '${prefix.replace(/[_%]/g, '\\$&')}%'`;

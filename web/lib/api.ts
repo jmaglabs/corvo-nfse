@@ -266,7 +266,9 @@ export function adaptOverviewNfe(wire: OverviewNfeWire): Invoice {
     serviceSnapshot: { description: "" } as Invoice["serviceSnapshot"], competenceDate: wire.createdAt, authorizedAt: wire.authorizedAt, createdAt: wire.createdAt, updatedAt: wire.createdAt,
   };
 }
-export interface InvoiceQuery extends PageParams { companyId?: string; status?: InvoiceStatus; from?: string; to?: string; externalId?: string; customerTaxId?: string; origin?: InvoiceOriginKind }
+export interface InvoiceQuery extends PageParams { companyId?: string; status?: InvoiceStatus; from?: string; to?: string; externalId?: string; customerTaxId?: string; origin?: InvoiceOriginKind; scheduled?: boolean }
+/** Totals of the whole history, not of the loaded page. `scheduled` is part of `byStatus.queued`. */
+export interface InvoiceCounts { total: number; scheduled: number; byStatus: Record<InvoiceStatus, number> }
 export type OverviewPeriod = "7d" | "30d";
 export interface InvoiceOverview {
   period: OverviewPeriod;
@@ -309,6 +311,7 @@ export const invoices = {
   },
   /** `environment` overrides the active one for this call only (used to look at both environments). */
   list: async (params: InvoiceQuery = {}, signal?: AbortSignal, environment?: FiscalEnvironment): Promise<Page<Invoice>> => { const page = toPage(await request<ListBody<InvoiceBody>>(`/invoices${query(params)}`, { signal, ...(environment ? { headers: { "X-Corvo-Environment": environment } } : {}) })); return { ...page, items: page.items.map(adaptInvoice) }; },
+  counts: async (params: Pick<InvoiceQuery, "companyId" | "origin"> = {}, signal?: AbortSignal) => unwrap(await request<Envelope<InvoiceCounts>>(`/invoices/counts${query({ ...params })}`, { signal })),
   get: async (id: string, signal?: AbortSignal) => adaptInvoice(unwrap(await request<Envelope<InvoiceBody>>(`/invoices/${idPath(id)}`, { signal }))),
   create: async (data: CreateInvoiceInput, idempotencyKey: string) => adaptInvoice(unwrap(await request<Envelope<InvoiceBody>>("/invoices", { ...json(data), headers: { "idempotency-key": idempotencyKey } }))),
   calculate: async (data: CreateInvoiceInput, signal?: AbortSignal) => unwrap(await request<Envelope<InvoiceCalculation>>("/invoices/calculate", { ...json(data), signal })),

@@ -209,3 +209,20 @@ describe('ListInvoicesQuery origin', () => {
     expect(await check('charge')).toContain('origin');
   });
 });
+
+describe('ListInvoicesQuery scheduled', () => {
+  it.each([
+    ['true', true],
+    ['false', false],
+  ])('reads %s from the address', async (text, value) => {
+    const query = plainToInstance(ListInvoicesQuery, { scheduled: text });
+    expect(await validate(query)).toEqual([]);
+    expect(query.scheduled).toBe(value);
+  });
+  it('rejects anything else', async () => {
+    const query = plainToInstance(ListInvoicesQuery, { scheduled: 'maybe' });
+    expect((await validate(query)).map((error) => error.property)).toEqual([
+      'scheduled',
+    ]);
+  });
+});

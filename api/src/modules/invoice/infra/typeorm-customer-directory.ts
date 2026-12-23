@@ -126,6 +126,34 @@ export class TypeOrmCustomerDirectory extends CustomerDirectory {
     );
   }
 
+  async addImported(
+    scope: CustomerScope,
+    customer: {
+      taxId: string;
+      name: string;
+      email: string | null;
+      usedAt: Date;
+    },
+  ): Promise<void> {
+    await runWithTenant(scope.tenantId, () =>
+      this.customers().query(
+        `INSERT INTO ${this.table('customers')} AS saved (tenant_id, environment, tax_id, name, email, last_used_at)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         ON CONFLICT (tenant_id, environment, tax_id) DO UPDATE SET
+           last_used_at = EXCLUDED.last_used_at
+         WHERE saved.last_used_at < EXCLUDED.last_used_at`,
+        [
+          scope.tenantId,
+          scope.environment,
+          customer.taxId,
+          customer.name,
+          customer.email,
+          customer.usedAt,
+        ],
+      ),
+    );
+  }
+
   async rememberForeign(
     scope: CustomerScope,
     customer: { name: string; email?: string | null; foreign: ForeignCustomer },

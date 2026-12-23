@@ -520,4 +520,32 @@ describePostgres('customer directory with restricted role', () => {
     );
     expect(Number(count)).toBe(0);
   });
+
+  it('an imported note creates the customer but never changes a saved one, not even an empty field', async () => {
+    const scope = live(tenantB);
+    const doc = '11444777000161';
+    const older = new Date('2026-03-01T12:00:00Z');
+    const newer = new Date('2026-05-01T12:00:00Z');
+    await directory.addImported(scope, {
+      taxId: doc,
+      name: 'Beta Ltda',
+      email: null,
+      usedAt: older,
+    });
+    const created = await directory.find(scope, doc);
+    expect(created).toMatchObject({
+      name: 'Beta Ltda',
+      email: null,
+      lastUsedAt: older,
+    });
+
+    const imported = { taxId: doc, name: 'BETA', email: 'x@beta.test' };
+    await directory.addImported(scope, { ...imported, usedAt: newer });
+    await directory.addImported(scope, { ...imported, usedAt: older });
+    expect(await directory.find(scope, doc)).toEqual({
+      ...created,
+      lastUsedAt: newer,
+    });
+    expect(await directory.find(live(tenantA), doc)).toBeNull();
+  });
 });

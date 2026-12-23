@@ -253,6 +253,7 @@ const ACCOUNTANT_PACKAGE = {
     InvoiceReviewService,
     InvoiceSubstitutionService,
     CustomerDirectory,
+    CustomerRecorder,
     InvoiceLifecycleService,
     InvoicePdfRefresher,
     InvoiceWebhookPublisher,

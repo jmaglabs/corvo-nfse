@@ -99,6 +99,21 @@ export abstract class CustomerDirectory {
   ): Promise<void>;
 
   /**
+   * Saves the customer of a note issued outside Corvo and imported from the portal. It only creates:
+   * a customer already saved keeps every field as it is, empty ones included, because the note can be
+   * older than what the user typed. `usedAt` (the issue date) only ever moves `lastUsedAt` forward.
+   */
+  abstract addImported(
+    scope: CustomerScope,
+    customer: {
+      taxId: string;
+      name: string;
+      email: string | null;
+      usedAt: Date;
+    },
+  ): Promise<void>;
+
+  /**
    * Saves the customer abroad of an accepted invoice, with the same fill-only rule as `remember`.
    * Identity: country + NIF; without a NIF, country + name (trimmed, case-insensitive).
    */

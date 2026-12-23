@@ -79,6 +79,7 @@ import {
   SubstituteInvoiceDto,
   CreateInvoiceDto,
   GetDownloadUrlDto,
+  InvoiceCountsQuery,
   InvoicePdfQuery,
   ListInvoicesQuery,
   RequestInvoiceEmailDto,
@@ -392,6 +393,27 @@ export class InvoiceController {
       tenantId,
       query,
       executionEnvironment(req.authContext!),
+    );
+  }
+
+  @Get('counts')
+  @RequirePermission('nfse.invoices.view')
+  @ApiOperation({
+    summary: 'Count the NFS-e by status, over the whole history',
+    description:
+      'Totals of the tenant in the execution environment, optionally of one company and one origin. `scheduled` is the part of `byStatus.queued` that waits for a future date.',
+  })
+  async counts(
+    @Query() query: InvoiceCountsQuery,
+    @Req() req: RequestWithAuthContext,
+  ) {
+    const auth = req.authContext!;
+    return data(
+      await this.invoiceService.counts(
+        auth.activeTenantId,
+        query,
+        executionEnvironment(auth),
+      ),
     );
   }
 

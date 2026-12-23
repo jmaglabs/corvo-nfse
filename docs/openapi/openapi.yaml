@@ -4965,9 +4965,9 @@ paths:
   /invoices:
     get:
       description: >-
-        Newest first. Filter by `status`, `origin`, `companyId`, `externalId`, `customerTaxId` or a
-        `from`/`to` competence-date range, and walk the pages with `cursor`. A test key lists only
-        test invoices and a live key only live ones.
+        Newest first. Filter by `status`, `scheduled`, `origin`, `companyId`, `externalId`,
+        `customerTaxId` or a `from`/`to` competence-date range, and walk the pages with `cursor`. A
+        test key lists only test invoices and a live key only live ones.
 
 
         **With `type: "nfe"`:** The NF-e of the environment of the key, newest first. Filter by
@@ -5044,6 +5044,14 @@ paths:
               - import
               - external
             type: string
+        - description: >-
+            `true` lists only notes scheduled for a future date (`queued` with `scheduledFor`
+            ahead). `false` leaves them out.
+          in: query
+          name: scheduled
+          required: false
+          schema:
+            type: boolean
         - description: Only invoices of this company.
           in: query
           name: companyId

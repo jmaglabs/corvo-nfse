@@ -4,6 +4,10 @@ What changed in the public API since **2026-10-26** (version `0.2.0` of the SDKs
 
 Built from `git log --since=2026-10-26` and the diff of the controllers and DTOs against commit `0543600` (the last one of 2026-10-26).
 
+## Unreleased
+
+- **`invoices_list`** (NFS-e) takes the optional `?scheduled=`: `true` returns only invoices scheduled for a future time, `false` only the others. Without it nothing changes.
+
 ## 0.5.0 (2026-12-06)
 
 Contract `0.5.0` adds the **office mode** (an accountant's office issues for many companies with one certificate and the power of attorney each company grants). It is **off by default**: the operator turns it on with `NFSE_PROXY_MODE_ENABLED` and each workspace with `PATCH /settings`. Nothing from 0.4.0 was removed or renamed, and a workspace that does not use the mode sees no change except the new fields below. Treat `code` and enum values as open strings.
