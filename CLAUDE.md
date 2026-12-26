@@ -5,6 +5,7 @@ Este arquivo vale para qualquer agente que trabalhe neste repositório. Responda
 - **Repositório:** `jmaglabs/corvo-nfse`, fork **público** de `corvo-technology/corvo-nfse` (AGPL-3.0). Tudo o que entra aqui fica visível para qualquer pessoa.
 - **Branch base:** `develop`. A branch padrão do GitHub é a `main`, que é a produção: confira a base antes de começar.
 - **Rumo do projeto:** open-source para instalar no próprio servidor (`DEPLOYMENT_MODE=self_hosted`), com empresas ilimitadas. Sem site de divulgação e sem venda de planos. O manual da API só aparece após o login, e conta nova só entra depois de aprovada pelo superadmin da instalação. Não traga de volta o que foi tirado.
+- **Produção do dono do projeto:** site `nfs.jmaglabs.com.br` e API `nfs-api.jmaglabs.com.br` (saúde em `/v1/health/ready`). Estão aqui para você reconhecer e não usar: nenhum teste, script ou `.env` local aponta para eles.
 
 ## O que você não pode fazer
 
@@ -78,6 +79,7 @@ Sem Docker na máquina, deixe esses testes para a CI e diga isso no PR. Teste qu
 - **Regra fiscal fica na API.** A web mostra os erros da API e não repete a regra.
 - **Camadas da API:** `domain`, `application`, `infra` e `http` em cada módulo. Os testes `*boundaries*.spec.ts` barram import fora do lugar.
 - **Tela em dois idiomas:** todo texto novo entra em `web/messages/pt.json` e `en.json`, com as mesmas chaves. O manual (`web/lib/docs/content/pt.ts` e `en.ts`) segue a mesma estrutura nos dois.
+- **Cada empresa tem o próprio espaço** (`/app/companies/<id>/…`): menu, notas, emissão e clientes mostram só aquela empresa. Tela nova de empresa entra ali, não na visão geral da conta.
 - **Mudança visual não muda regra.** Ao reorganizar uma tela, mantenha permissões, condições de exibição e textos; se algum mudar, diga no PR.
 - **`CHANGELOG.md`:** registre em "Unreleased" o que o usuário percebe. Atualize também o documento que a mudança deixou desatualizado.
 
@@ -90,8 +92,10 @@ Sem Docker na máquina, deixe esses testes para a CI e diga isso no PR. Teste qu
 - **Chamada nova da web para a API:** libere a rota em `web/lib/proxy-routes.ts`. Sem isso, o navegador recebe 404.
 - **Emissão de nota:** o caminho usa outbox, número da DPS reservado uma vez e consulta ao portal antes de enviar, para nunca emitir em dobro. Leia [docs/architecture.md](docs/architecture.md) antes de mexer.
 - **Listas paginadas:** totais e filtros vêm da API. Contar só o que está carregado na tela mostra número errado.
-- **Clientes valem para a conta toda.** A lista de cada empresa é um filtro; editar ou remover um cliente afeta todas as empresas da conta.
-- **Leitura do portal nacional:** toda consulta precisa do CNPJ de quem consulta (`cnpjConsulta`), exigido desde 01/11/2026.
+- **Clientes valem para a conta toda.** O cadastro é único por CPF/CNPJ na conta (separado entre teste e produção). A lista de cada empresa é um filtro; editar ou remover um cliente afeta todas as empresas da conta, e a tela ainda não avisa isso.
+- **Leitura do portal nacional:** toda consulta precisa do CNPJ de quem consulta (`cnpjConsulta`), exigido desde 01/11/2026, também com o certificado A1 da própria empresa.
+- **Leitura automática de notas:** só roda com `PORTAL_SYNC_ENABLED=true`. O padrão é desligado; na produção está ligada desde 17/12/2026. Se a leitura parecer parada, confira a variável antes de procurar erro no código.
+- **Variável de ambiente nova ou alterada:** atualize `api/.env.example` ou `web/.env.example` e diga no PR o nome, o valor padrão e qual serviço precisa reiniciar. Mudar o servidor não é seu.
 - **Check do Docker na CI:** às vezes falha por download ou limite do Docker Hub. Leia o log; se for só isso, rode o check de novo, sem mudar código.
 
 ## Onde ler mais
