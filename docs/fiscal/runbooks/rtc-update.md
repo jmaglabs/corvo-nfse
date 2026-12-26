@@ -5,7 +5,7 @@ A Calculadora de Tributos é construída a partir do repositório oficial no Git
 - `deploy/Dockerfile.rtc`: `ARG RTC_TAG` (a tag), `ARG RTC_COMMIT` (o commit completo dessa tag) e `ARG JAVA_VERSION` (a do `java.version` do `pom.xml` da tag: 25 na 1.7.x, 21 na 1.6.x). O build para se a tag passar a apontar para outro commit.
 - `deploy/rtc-pinned-version.txt`: o registro legível, no formato `"{versaoApp}/{versaoDb}"` (ex.: `1.7.2/V0073`).
 
-O workflow semanal `receita-versions` (`scripts/check-receita-versions.sh`) abre um issue quando um dos 3 repositórios da Receita que acompanhamos ganha versão nova. Depois de atualizar, ajuste `RTC_TAG` em `deploy/Dockerfile.rtc` (regime-regular) ou `docs/fiscal/receita-versions.json` (DANFSe e Simples Nacional), senão o issue volta na próxima versão. Este runbook descreve como atualizar com segurança.
+O `scripts/check-receita-versions.sh`, chamado por `scripts/fiscal-reminders.sh`, avisa quando um dos 3 repositórios da Receita que acompanhamos ganha versão nova. Depois de atualizar, ajuste `RTC_TAG` em `deploy/Dockerfile.rtc` (regime-regular) ou `docs/fiscal/receita-versions.json` (DANFSe e Simples Nacional), senão o aviso volta na próxima versão. Este runbook descreve como atualizar com segurança.
 
 ## Passos
 
@@ -32,7 +32,7 @@ O workflow semanal `receita-versions` (`scripts/check-receita-versions.sh`) abre
 
 Em 2026-11-25 a Receita moveu a tag `1.7.2` do commit `32df719` para `39363aa` ("release: calculadora-rtc-regime-regular 1.7.2", feito pelo bot de CI). O build parou, como esperado, na conferência do `RTC_COMMIT`. A diferença são só duas classes apagadas, sem nenhuma referência no código: `core/util/ArredondamentoUtils.java` (cópia velha; todos os imports usam `shared/util/ArredondamentoUtils`, que é idêntica nos dois commits) e `CaptchaException.java`. Por isso o resultado do cálculo é o mesmo e só trocamos o `RTC_COMMIT`. A produção (`rtc-4b4f9f`) segue no commit antigo até o próximo deploy.
 
-Se isso acontecer de novo: compare `git diff --stat <commit antigo> <commit novo>` no clone da Receita, procure as classes mexidas com `grep -r` na árvore nova e só então atualize o `RTC_COMMIT`. O `scripts/check-receita-versions.sh` abre um issue "tag movida" quando detecta isso.
+Se isso acontecer de novo: compare `git diff --stat <commit antigo> <commit novo>` no clone da Receita, procure as classes mexidas com `grep -r` na árvore nova e só então atualize o `RTC_COMMIT`. O `scripts/check-receita-versions.sh` escreve o aviso "tag movida" quando detecta isso.
 
 ## Rollback
 

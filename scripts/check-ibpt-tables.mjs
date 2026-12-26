@@ -2,8 +2,8 @@
 // Confere as tabelas IBPT versionadas em api/src/modules/nfe/infra/ibpt/data (ibpt-<UF>.json.gz).
 // Uso: node scripts/check-ibpt-tables.mjs [--dir <pasta>] [--today AAAA-MM-DD] [--days 30]
 // Saída: uma linha por tabela e uma por problema; código 0 quando está tudo em dia, 1 quando falta
-// tabela, alguma vence em --days dias (padrão 30) ou já venceu. O workflow ibpt-tables.yml abre um
-// issue com essa saída.
+// tabela, alguma vence em --days dias (padrão 30) ou já venceu. O scripts/fiscal-reminders.sh
+// transforma essa saída em aviso.
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
