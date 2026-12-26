@@ -103,6 +103,14 @@ describe('scripts/fiscal-reminders.sh', () => {
     expect(at('2027-02-23')).toBe('');
   });
 
+  it('reports on the day itself, and never after it', () => {
+    const root = project();
+    const at = (day: string) => run(root, '--today', day).stdout;
+
+    expect(at('2027-03-01')).toContain(DATE_TITLE);
+    expect(at('2027-03-02')).not.toContain(DATE_TITLE);
+  });
+
   it('saves nothing without --seen', () => {
     const root = project();
     const args = ['--today', '2027-02-22'];
@@ -115,6 +123,9 @@ describe('scripts/fiscal-reminders.sh', () => {
     const result = run(project({ latest: '1.7.10' }), '--today', '2026-10-01');
     expect(result.stdout).toContain(
       '## Receita: calculadora-rtc-regime-regular 1.7.10 disponível (usamos 1.7.2)',
+    );
+    expect(result.stdout).toContain(
+      '1. Antes de tudo, leia a decisão sobre a Calculadora RTC em docs/fiscal/limitations.md',
     );
     expect(result.stdout).not.toContain('9.0.0-beta');
     expect(result.status).toBe(0);

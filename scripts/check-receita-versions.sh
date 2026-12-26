@@ -26,10 +26,11 @@ action_for() {
   case "$1" in
     calculadora-rtc-regime-regular)
       printf '%s\n' \
-        "1. Siga o passo a passo em docs/fiscal/runbooks/rtc-update.md." \
-        "2. Atualize RTC_TAG e RTC_COMMIT em deploy/Dockerfile.rtc." \
-        "3. Capture os fixtures de novo." \
-        "4. Atualize RTC_EXPECTED_VERSION na API (Guara) e no worker." ;;
+        "1. Antes de tudo, leia a decisão sobre a Calculadora RTC em docs/fiscal/limitations.md (seção 6-A). Enquanto ela disser para não adotar esta versão, pare aqui e não atualize." \
+        "2. Se não houver impedimento, siga o passo a passo em docs/fiscal/runbooks/rtc-update.md." \
+        "3. Atualize RTC_TAG e RTC_COMMIT em deploy/Dockerfile.rtc." \
+        "4. Capture os fixtures de novo." \
+        "5. Atualize RTC_EXPECTED_VERSION na API (Guara) e no worker." ;;
     calculadora-rtc-gerador-danfse)
       printf '%s\n' \
         "Compare o layout novo com o nosso renderizador de DANFSe (api/src/modules/invoice/infra/danfse/) e ajuste se houver diferença." \
