@@ -2,9 +2,9 @@
   {
     "date": "2026-12-08",
     "title": "NT 009 em produção (releases 1, 2 e 3), leiaute 1.02 (já ocorreu)",
-    "what": "Ocorreu em 08/12/2026 (não 07/12): a Receita colocou as releases 1, 2 e 3 da NT 009 em produção com o leiaute da DPS versão 1.02. O leiaute 1.01 (NT 004) continua aceito em paralelo (período de transição, fim a definir em nova NT); o portal só recomenda adaptar até 01/01/2027. Na Produção Restrita a Sefin 1.8.0 passou a exigir 1.02 em 07/12 à tarde. A Corvo em produção segue em rtc-v1.01 porque o deploy fixa FISCAL_NT009_CUTOVER_AT=2027-01-01T00:00:00-03:00, que também é o padrão do código (FISCAL_DPS_LAYOUT=auto: na Produção usa rtc-v1.01 antes do corte e nt009-r1 a partir dele, pelo dhEmi de cada nota; na Produção Restrita é sempre nt009-r1). Fonte: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009",
+    "what": "Ocorreu em 08/12/2026 (não 07/12): a Receita colocou as releases 1, 2 e 3 da NT 009 em produção com o leiaute da DPS versão 1.02. O leiaute 1.01 (NT 004) continua aceito em paralelo (período de transição, fim a definir em nova NT); o portal só recomenda adaptar até 01/01/2027. Na Produção Restrita a Sefin 1.8.0 passou a exigir 1.02 em 07/12 à tarde. O padrão do código para o corte é FISCAL_NT009_CUTOVER_AT=2027-01-01T00:00:00-03:00; em 25/12/2026 foi decidido adiar o corte da produção para 01/03/2027 por essa variável (ver o item de 2027-03-01). Com FISCAL_DPS_LAYOUT=auto, a Produção usa rtc-v1.01 antes do corte e nt009-r1 a partir dele, pelo dhEmi de cada nota; na Produção Restrita é sempre nt009-r1. Fonte: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009",
     "who": "Todas as empresas que emitem NFS-e pela Corvo.",
-    "check": "Validar o nt009-r1 (versao 1.02) em produção real antes de 01/01/2027, acompanhando as rejeições na primeira hora; se precisar voltar, fixar FISCAL_DPS_LAYOUT=rtc-v1.01 ou adiar FISCAL_NT009_CUTOVER_AT (api e worker).",
+    "check": "Conferir se a produção está com FISCAL_NT009_CUTOVER_AT=2027-03-01T00:00:00-03:00 na api e no worker antes de 01/01/2027. Sem isso, o padrão do código liga o 1.02 em 01/01/2027.",
     "sources": [
       "api/src/modules/invoice/domain/fiscal/dps/dps-layout.ts",
       "docs/fiscal/nt-009-prontidao.md"
@@ -44,7 +44,7 @@
   {
     "date": "2026-12-31",
     "title": "Fim da não rejeição de nota sem IBS/CBS",
-    "what": "Fonte oficial (CGNFS-e): até 31/12/2026 a NFS-e sem IBS/CBS não é rejeitada. Depois disso a nota sem IBS/CBS fica em \"desconformidade\" (sanções do Ato 4/2026); o portal não diz se o sistema passa a rejeitar. FISCAL_IBSCBS_UNAVAILABLE_MODE=warn só deixa a nota sair sem IBS/CBS sem a Calculadora RTC e só até esta data; depois dela não tem efeito. Também acabam a tolerância sefinToleranceUntil e a fase de teste ibscbs.test-phase. Fonte: https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-orienta-sobre-os-prazos-para%20destaque-de-ibs-cbs-nas-notas-fiscais-de-servico",
+    "what": "Fonte oficial (CGNFS-e): até 31/12/2026 a NFS-e sem IBS/CBS não é rejeitada. Depois disso a nota sem IBS/CBS fica em \"desconformidade\" (sanções do Ato 4/2026); o portal não diz se o sistema passa a rejeitar. FISCAL_IBSCBS_UNAVAILABLE_MODE=warn só deixa a nota sair sem IBS/CBS sem a Calculadora RTC e só até esta data; depois dela não tem efeito. Também acabam a tolerância sefinToleranceUntil e a fase de teste ibscbs.test-phase. O acordo no STF que adia a cobrança para 01/03/2027 não trata da rejeição da nota: em 25/12/2026 não achamos regra oficial sobre isso para janeiro e fevereiro de 2027. Fonte: https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-orienta-sobre-os-prazos-para%20destaque-de-ibs-cbs-nas-notas-fiscais-de-servico",
     "who": "Empresas do regime regular que emitem com IBS/CBS.",
     "check": "Manter FISCAL_IBSCBS_UNAVAILABLE_MODE=block (o warn não vale depois de 31/12) e a Calculadora ligada, já que não há regra definida para depois de 31/12. Ver se a Calculadora RTC já está disponível para 2027.",
     "sources": [
@@ -55,14 +55,14 @@
   },
   {
     "date": "2027-01-01",
-    "title": "IBS/CBS passam a valer (Ato Conjunto nº 7/2026)",
-    "what": "Pelo Ato Conjunto RFB/CGIBS nº 7/2026 (11/11/2026, DOU 13/11), a NFS-e do regime regular (bens imateriais, condomínio, locações e demais serviços) e as alíneas \"d\" a \"h\" do Simples passam a exigir IBS/CBS; a nota sem IBS/CBS vira \"desconformidade\" depois de 31/12/2026. Também em 2027: CBS cheia (alíquota de referência de 10,5%, Resolução do Senado 61/2026) e fim do PIS/COFINS. A Calculadora RTC ainda não tem alíquotas de 2027, então o regime regular recebe TAX_RATE_NOT_FOUND. A regra simples.ibscbs-effective começa. Continua aberta a decisão se MEI e Simples precisam destacar IBS/CBS. Fonte: https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-ato-conjunto-rfb-cgibs-no-7-2026-atualiza-o-cronograma-de-obrigatoriedade-de-emissao-da-nfs-e-para-ibs-e-cbs",
-    "who": "Regime regular (bloqueado sem alíquotas), Simples Nacional e MEI.",
-    "check": "Conseguir a resposta do contador sobre MEI/Simples antes desta data. Ver se a RTC publicou alíquotas de 2027. Se o teste real do nt009-r1 estiver ok, o corte para o leiaute 1.02 em produção acontece nesta data (FISCAL_NT009_CUTOVER_AT).",
+    "title": "IBS/CBS na NFS-e dos casos não enquadrados do regime regular (cobrança adiada para 01/03/2027)",
+    "what": "A cobrança não começa mais nesta data: foi adiada para 01/03/2027 por um acordo no STF, que ainda depende do plenário (ver o item de 2027-03-01). Em janeiro e fevereiro de 2027 segue o regime de 2026, com PIS/COFINS, e continuam os testes. O que fica em 01/01/2027 é só a obrigação de emitir a NFS-e com IBS/CBS nos casos do regime regular que não se enquadram nas outras alíneas (Ato Conjunto nº 4/2026, alterado pelo nº 7/2026). O Ato Conjunto nº 27/2026 passou para 01/03/2027 locações, condomínios, bens imateriais fora da lista do ISS e o Simples não optante pelo regime regular. O código ainda usa 01/01/2027 na regra simples.ibscbs-effective e na janela de revisão de 2027. A Calculadora RTC ainda não tem alíquotas de 2027, então o regime regular recebe TAX_RATE_NOT_FOUND. Fontes: https://cgibs.gov.br/upload/arquivos/202612/23212123-ato-conjunto-rfb-cgibs-27pdf-261223-212048.pdf e https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-ato-conjunto-rfb-cgibs-no-7-2026-atualiza-o-cronograma-de-obrigatoriedade-de-emissao-da-nfs-e-para-ibs-e-cbs",
+    "who": "Regime regular (bloqueado sem alíquotas).",
+    "check": "Ver se o plenário do STF manteve o adiamento e se a RTC já calcula janeiro e fevereiro de 2027. Decidir se as datas de 01/01/2027 no código mudam para 01/03/2027.",
     "sources": [
       "docs/fiscal/limitations.md",
-      "docs/fiscal/mvp-mei-simples-pendencias.md",
-      "api/src/modules/invoice/domain/fiscal/policies/rules/index.ts"
+      "api/src/modules/invoice/domain/fiscal/policies/rules/index.ts",
+      "api/src/modules/invoice/domain/fiscal/result-builder.ts"
     ]
   },
   {
@@ -78,13 +78,35 @@
   },
   {
     "date": "2027-03-01",
-    "title": "Demais casos do Simples e categorias específicas de IBS/CBS",
-    "what": "Pelo Ato Conjunto nº 7/2026: as demais hipóteses do Simples e as categorias específicas (plataformas digitais e os subitens 1.03, 1.05, 1.09 e 16.01) passam a valer. Hoje as categorias existem só como parâmetro (specificCategoriesFrom), sem mapeamento. A data de IBS/CBS na NF-e e na NFC-e do Simples (rejeição 1115) diverge entre fontes secundárias (04/01 e 01/03/2027); não há fonte oficial. Fonte: https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-ato-conjunto-rfb-cgibs-no-7-2026-atualiza-o-cronograma-de-obrigatoriedade-de-emissao-da-nfs-e-para-ibs-e-cbs",
-    "who": "Empresas desses serviços e do Simples.",
-    "check": "Mapear os subitens para códigos internos se houver equivalência oficial (item D3 de limitations.md).",
+    "title": "Começa a cobrança de CBS, IBS e Imposto Seletivo (depende do plenário do STF)",
+    "what": "PENDENTE DE CONFIRMAÇÃO: o STF homologou em 21/12/2026 (ministro Dias Toffoli, ADIs 8053 e 8071) um acordo que adia de 01/01 para 01/03/2027 a cobrança da CBS, as novas alíquotas do IBS e o Imposto Seletivo. A decisão já vale, mas o plenário presencial ainda vai julgar, sem data marcada em 25/12/2026. Se o plenário derrubar o acordo, a data pode mudar. Nesta data também acabam PIS/COFINS e começa a CBS cheia (alíquota de referência de 10,5%, Resolução do Senado 61/2026). Fontes: https://noticias.stf.jus.br/postsnoticias/reforma-tributaria-stf-convoca-sessao-extraordinaria-para-analisar-acordo-que-adia-cobranca-de-novos-tributos/ e https://agenciabrasil.ebc.com.br/justica/noticia/2026-12/dino-pede-destaque-e-stf-levara-reforma-tributaria-ao-plenario-fisico",
+    "who": "Todas as empresas sujeitas a CBS e IBS.",
+    "check": "Ver o resultado do julgamento no plenário do STF e corrigir esta data se ela mudar. Ver se a Calculadora RTC publicou as alíquotas de 2027.",
+    "sources": [
+      "docs/fiscal/limitations.md"
+    ]
+  },
+  {
+    "date": "2027-03-01",
+    "title": "Corte da produção para o leiaute 1.02 da NFS-e (data nossa, adiada de 01/01/2027)",
+    "what": "Não é prazo oficial: é a data escolhida em 25/12/2026 para FISCAL_NT009_CUTOVER_AT na produção. A Receita só recomenda a adaptação e mantém o 1.01 em paralelo, sem data de fim. Em produção, o 1.02 é recebido num endereço novo (sefin.nfse.gov.br/v2), e a Corvo ainda envia os dois leiautes ao endereço do 1.01: sem essa correção, as notas devem ser recusadas depois do corte (conclusão pela leitura do código, não testada). Fonte: https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-em-producao",
+    "who": "Todas as empresas que emitem NFS-e pela Corvo.",
+    "check": "Antes desta data, corrigir o endereço do 1.02 e validar o nt009-r1. Se não der tempo, adiar FISCAL_NT009_CUTOVER_AT de novo (api e worker).",
+    "sources": [
+      "api/src/modules/invoice/domain/fiscal/dps/dps-layout.ts",
+      "docs/fiscal/nt-009-prontidao.md"
+    ]
+  },
+  {
+    "date": "2027-03-01",
+    "title": "IBS/CBS na NFS-e do Simples, locações, condomínios, bens imateriais e categorias específicas",
+    "what": "Pelo Ato Conjunto nº 27/2026 (22/12/2026, altera o nº 4/2026), começa a obrigação de emitir com IBS/CBS para locações, condomínios, bens imateriais fora da lista do ISS e, em todos os documentos, para o Simples não optante pelo regime regular; os três primeiros e parte do Simples eram em 01/01/2027. Esta data vem do Ato, não do acordo no STF. Pelo Ato Conjunto nº 7/2026, também passam a valer as categorias específicas (plataformas digitais e os subitens 1.03, 1.05, 1.09 e 16.01). Hoje as categorias existem só como parâmetro (specificCategoriesFrom), sem mapeamento. Continua aberta a decisão se o MEI precisa destacar IBS/CBS. Para a NF-e e a NFC-e do Simples, o Ato nº 27 fixa a obrigação em 01/03/2027; a data em que a SEFAZ passa a rejeitar (rejeição 1115) não foi confirmada. Fontes: https://cgibs.gov.br/upload/arquivos/202612/23212123-ato-conjunto-rfb-cgibs-27pdf-261223-212048.pdf e https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-ato-conjunto-rfb-cgibs-no-7-2026-atualiza-o-cronograma-de-obrigatoriedade-de-emissao-da-nfs-e-para-ibs-e-cbs",
+    "who": "Empresas desses serviços, do Simples e MEI.",
+    "check": "Conseguir a resposta do contador sobre MEI/Simples antes desta data. Mapear os subitens para códigos internos se houver equivalência oficial (item D3 de limitations.md).",
     "sources": [
       "api/src/modules/invoice/domain/fiscal/policies/rules/index.ts",
-      "docs/fiscal/limitations.md"
+      "docs/fiscal/limitations.md",
+      "docs/fiscal/mvp-mei-simples-pendencias.md"
     ]
   },
   {
