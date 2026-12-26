@@ -169,7 +169,11 @@ The approximate taxes of the note come from the IBPT "De Olho no Imposto" table 
 1. Register for free at https://deolhonoimposto.ibpt.org.br and download the CSV of each state you issue from (`TabelaIBPTaxSP26.2.A.csv`).
 2. Run `node scripts/update-ibpt.mjs <csv> [<csv> ...]`. It writes `ibpt-<UF>.json.gz` into `api/src/modules/nfe/infra/ibpt/data`; the build copies them to the image.
 3. Commit the files and deploy. Or, without a rebuild, mount a folder with the same files and set `IBPT_DATA_DIR` to it.
-4. `node scripts/check-ibpt-tables.mjs` lists the versioned tables and fails when one is missing or expires within 30 days; the `ibpt-tables` workflow runs it weekly and opens an issue.
+4. `node scripts/check-ibpt-tables.mjs` lists the versioned tables and fails when one is missing or expires within 30 days; the [fiscal reminders](#fiscal-reminders) include it.
+
+### Fiscal reminders
+
+`scripts/fiscal-reminders.sh --seen <file>` prints the reminders you have not seen yet: fiscal dates 30 and 7 days ahead, new versions of the tracked Receita repositories and IBPT tables to renew. It prints nothing when there is nothing new, and exits 1 when a check fails. It sends nothing and needs no GitHub login: run it once a day from an updated clone, with a scheduler that delivers the output to you (cron mail, a chat bot). Keep the `--seen` file outside the clone; it holds the titles already reported. Without `--seen`, it prints every current reminder and saves nothing.
 
 ### Worker settings
 

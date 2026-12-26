@@ -140,4 +140,4 @@ Veja [exemplos](examples.md), [observabilidade](observability.md) e o
 [registro de homologação](homologation.md). A implementação e os testes de
 cálculo não acrescentam homologação na Produção Restrita.
 
-As datas fiscais que vêm aí estão em [`fiscal-dates.json`](fiscal-dates.json). O workflow `fiscal-dates` abre um issue 30 e 7 dias antes de cada uma (`scripts/check-fiscal-dates.sh`).
+As datas fiscais que vêm aí estão em [`fiscal-dates.json`](fiscal-dates.json). O `scripts/fiscal-reminders.sh` avisa 30 e 7 dias antes de cada uma. Ele só escreve os avisos; veja em [SELF_HOSTING.md](../../SELF_HOSTING.md#fiscal-reminders) como agendar.

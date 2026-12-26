@@ -1,16 +1,14 @@
 #!/usr/bin/env bash
-# Abre issues de lembrete 30 e 7 dias antes de cada data de docs/fiscal/fiscal-dates.json.
-# Uso: scripts/check-fiscal-dates.sh [--dry-run] [--today AAAA-MM-DD]
-# Precisa de: bash, gh (autenticado), jq.
+# Avisa 30 e 7 dias antes de cada data de docs/fiscal/fiscal-dates.json.
+# Uso: scripts/check-fiscal-dates.sh [--today AAAA-MM-DD]
+# Precisa de: bash, jq. Saída: só os avisos (ver scripts/fiscal-notice.sh).
 # O script usa recursos do bash; se rodar com `sh script.sh`, reexecuta em bash.
 if [ -z "${CHECK_FISCAL_DATES_BASH:-}" ]; then CHECK_FISCAL_DATES_BASH=1 exec bash "$0" "$@"; fi
 set -euo pipefail
 
-dry_run=false
 today=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    --dry-run) dry_run=true ;;
     --today) shift; today="${1:?--today precisa de AAAA-MM-DD}" ;;
     *) echo "Argumento desconhecido: $1" >&2; exit 1 ;;
   esac
@@ -18,6 +16,7 @@ while [ $# -gt 0 ]; do
 done
 
 cd "$(dirname "$0")/.."
+source scripts/fiscal-notice.sh
 file="docs/fiscal/fiscal-dates.json"
 repo_url="https://github.com/corvo-technology/corvo-nfse/blob/main"
 [ -n "$today" ] || today="$(date -u +%F)"
@@ -30,21 +29,9 @@ to_days() {
 }
 today_days="$(to_days "$today")"
 
-open_issue() {
-  local title="$1" body="$2"
-  if $dry_run; then
-    printf 'DRY-RUN: abriria o issue:\n  %s\n%s\n\n' "$title" "$body"
-    return 0
-  fi
-  # só abre se não existe issue (aberto ou fechado) com esse título exato
-  if gh issue list --state all --search "in:title \"$title\"" --json title --jq '.[].title' | grep -qxF -- "$title"; then
-    echo "já existe: $title"
-    return 0
-  fi
-  gh issue create --title "$title" --body "$body"
-}
-
+items="$(jq -c '.[]' "$file")" # fora do laço para um JSON inválido parar o script
 while IFS= read -r item; do
+  [ -n "$item" ] || continue # lista vazia
   date="$(jq -r '.date' <<<"$item")"
   days_left=$(( $(to_days "$date") - today_days ))
   [ "$days_left" -ge 0 ] || continue   # data já passou
@@ -68,8 +55,8 @@ Lista de datas: $repo_url/$file"
 
   # faltando 7 dias ou menos, só o lembrete de 7 dias vale (o de 30 já passou)
   if [ "$days_left" -le 7 ]; then
-    open_issue "Lembrete fiscal: $name em $br_date (7 dias)" "$body"
+    notice "Lembrete fiscal: $name em $br_date (7 dias)" "$body"
   else
-    open_issue "Lembrete fiscal: $name em $br_date (30 dias)" "$body"
+    notice "Lembrete fiscal: $name em $br_date (30 dias)" "$body"
   fi
-done < <(jq -c '.[]' "$file")
+done <<<"$items"
